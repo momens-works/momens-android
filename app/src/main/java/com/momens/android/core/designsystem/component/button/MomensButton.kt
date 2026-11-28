@@ -13,11 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -61,14 +59,12 @@ fun MomensButton(
                 style = typographyStyle,
             )
 
-            if (buttonType.isDropdown) {
+            buttonType.trailingIcon?.let { trailingIcon ->
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_next),
+                    painter = painterResource(id = trailingIcon.iconRes),
                     contentDescription = null,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .rotate(90f),
-                    tint = contentColor,
+                    modifier = Modifier.size(trailingIcon.size),
+                    tint = trailingIcon.tint?.invoke() ?: contentColor,
                 )
             }
         }
@@ -91,6 +87,7 @@ private fun MomensButtonPreview() {
             MomensButton(text = "버튼", type = MomensButtonType.WHITE, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.WHITE_DROPDOWN, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.PRIMARY_DROPDOWN, onClick = {})
+            MomensButton(text = "버튼", type = MomensButtonType.GRAY_DELETE, onClick = {})
         }
     }
 }

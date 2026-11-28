@@ -1,15 +1,19 @@
 package com.momens.android.core.designsystem.component.type
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.momens.android.R
 import com.momens.android.core.designsystem.theme.MomensTheme
 
 enum class MomensButtonType(
     val textStyle: @Composable () -> TextStyle,
     val textColor: @Composable () -> Color,
     val background: @Composable () -> Color,
-    val isDropdown: Boolean = false,
+    val trailingIcon: MomensButtonTrailingIcon? = null,
 ) {
     PRIMARY(
         textStyle = { MomensTheme.typography.bodyB12 },
@@ -35,12 +39,34 @@ enum class MomensButtonType(
         textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.white },
         background = { MomensTheme.colors.primary50 },
-        isDropdown = true,
+        trailingIcon = MomensButtonTrailingIcon.DROPDOWN,
     ),
     WHITE_DROPDOWN(
         textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray800 },
         background = { MomensTheme.colors.white },
-        isDropdown = true,
+        trailingIcon = MomensButtonTrailingIcon.DROPDOWN,
+    ),
+    GRAY_DELETE(
+        textStyle = { MomensTheme.typography.bodyM12 },
+        textColor = { MomensTheme.colors.gray700 },
+        background = { MomensTheme.colors.gray100 },
+        trailingIcon = MomensButtonTrailingIcon.DELETE,
+    ),
+}
+
+enum class MomensButtonTrailingIcon(
+    @param: DrawableRes val iconRes: Int,
+    val size: Dp,
+    val tint: (@Composable () -> Color)? = null,
+) {
+    DROPDOWN(
+        iconRes = R.drawable.ic_down,
+        size = 18.dp,
+    ),
+    DELETE(
+        iconRes = R.drawable.ic_cancel,
+        size = 12.dp,
+        tint = { MomensTheme.colors.gray500 },
     ),
 }
