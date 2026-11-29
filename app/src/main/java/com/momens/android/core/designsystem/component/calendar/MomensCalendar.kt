@@ -270,6 +270,7 @@ private fun MomensCalendarPreview() {
     MomensTheme {
         Column(
             modifier = Modifier
+                .padding(20.dp)
                 .width(320.dp)
                 .background(MomensTheme.colors.white),
             verticalArrangement = Arrangement.spacedBy(8.dp),
