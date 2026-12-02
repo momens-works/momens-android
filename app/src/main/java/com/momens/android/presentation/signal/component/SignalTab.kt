@@ -23,7 +23,7 @@ fun SignalTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val type = if (isSelected) SignalTabType.ACTIVE else SignalTabType.DEFAULT
+    val type = if (isSelected) SignalTabType.SELECTED else SignalTabType.UNSELECTED
     val lineColor = type.lineColor()
 
     Row(

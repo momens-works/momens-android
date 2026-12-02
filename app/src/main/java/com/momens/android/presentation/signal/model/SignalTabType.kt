@@ -13,14 +13,14 @@ enum class SignalTabType(
     val textStyle: @Composable () -> TextStyle,
     val horizontalPadding: Dp,
 ) {
-    ACTIVE(
+    SELECTED(
         contentColor = { MomensTheme.colors.primary100 },
         lineColor = { MomensTheme.colors.primary100 },
         textStyle = { MomensTheme.typography.bodyB14 },
         horizontalPadding = 10.dp,
     ),
 
-    DEFAULT(
+    UNSELECTED(
         contentColor = { MomensTheme.colors.gray300 },
         lineColor = { Color.Transparent },
         textStyle = { MomensTheme.typography.bodyM14 },
