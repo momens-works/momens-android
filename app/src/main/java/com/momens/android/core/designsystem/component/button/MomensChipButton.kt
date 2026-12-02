@@ -20,40 +20,32 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 @Composable
 fun MomensChipButton(
     label: String,
+    type: MomensChipButtonType,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     count: Int? = null,
-    type: MomensChipButtonType = MomensChipButtonType.WHITE,
 ) {
-    val backgroundColor = type.background()
-    val contentColor = type.textColor()
-    val typographyStyle = type.textStyle()
-
     Box(
         modifier = modifier
-            .background(
-                color = backgroundColor,
-                shape = CircleShape,
-            )
+            .background(color = type.containerColor, shape = CircleShape)
             .noRippleClickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = label,
-                style = typographyStyle,
-                color = contentColor,
+                style = type.textStyle,
+                color = type.contentColor,
             )
             count?.takeIf { it > 0 }?.let {
                 Text(
                     text = it.toString(),
-                    style = typographyStyle,
-                    color = contentColor,
+                    style = type.textStyle,
+                    color = type.contentColor,
                 )
             }
         }
@@ -64,46 +56,53 @@ fun MomensChipButton(
 @Composable
 private fun MomensChipButtonPreview() {
     MomensTheme {
+        val signalSelected = MomensChipButtonType(
+            containerColor = MomensTheme.colors.primary100,
+            contentColor = MomensTheme.colors.white,
+            textStyle = MomensTheme.typography.bodyB12,
+        )
+        val signalUnselected = MomensChipButtonType(
+            containerColor = MomensTheme.colors.white,
+            contentColor = MomensTheme.colors.gray400,
+            textStyle = MomensTheme.typography.bodyB12,
+        )
+        val briefUnselected = MomensChipButtonType(
+            containerColor = MomensTheme.colors.white,
+            contentColor = MomensTheme.colors.gray800,
+            textStyle = MomensTheme.typography.captionM10,
+        )
+        val briefSelectedChips = listOf(
+            "All" to MomensTheme.colors.gray800,
+            "Change" to MomensTheme.colors.pointYellow,
+            "Decision" to MomensTheme.colors.pointPurple,
+            "Question" to MomensTheme.colors.pointMint,
+            "Risk" to MomensTheme.colors.pointRed,
+        )
+
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MomensChipButton(
-                label = "All",
-                count = 0,
-                type = MomensChipButtonType.WHITE,
-                onClick = {},
-            )
-            MomensChipButton(
-                label = "All",
-                count = 2,
-                type = MomensChipButtonType.BLACK,
-                onClick = {},
-            )
-            MomensChipButton(
-                label = "Decision",
-                count = 2,
-                type = MomensChipButtonType.PURPLE,
-                onClick = {},
-            )
-            MomensChipButton(
-                label = "Risk",
-                count = 2,
-                type = MomensChipButtonType.RED,
-                onClick = {},
-            )
-            MomensChipButton(
-                label = "Change",
-                count = 2,
-                type = MomensChipButtonType.YELLOW,
-                onClick = {},
-            )
-            MomensChipButton(
-                label = "Question",
-                count = 2,
-                type = MomensChipButtonType.MINT,
-                onClick = {},
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MomensChipButton(label = "All", type = signalSelected, onClick = {})
+                MomensChipButton(label = "All", type = signalUnselected, onClick = {})
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                briefSelectedChips.forEach { (label, color) ->
+                    MomensChipButton(
+                        label = label,
+                        type = briefUnselected.copy(
+                            containerColor = color,
+                            contentColor = MomensTheme.colors.white,
+                        ),
+                        count = 2,
+                        onClick = {},
+                    )
+                }
+            }
+
+            MomensChipButton(label = "All", type = briefUnselected, count = 2, onClick = {})
         }
     }
 }
