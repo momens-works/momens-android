@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.component.button.MomensChipButton
@@ -84,14 +85,28 @@ private fun BriefSignalFilterButton(
         ) { filter ->
             MomensChipButton(
                 label = filter.label,
-                isSelected = filter.type == selectedVisibleFilterType,
-                selectedType = filter.chipButtonType,
-                unselectedType = MomensChipButtonType.WHITE,
+                type = filter.type.briefChipButtonType(isSelected = filter.type == selectedVisibleFilterType),
                 count = filter.count,
                 onClick = { onFilterClick(filter.type) },
             )
         }
     }
+}
+
+@Composable
+private fun SignalFilterType.briefChipButtonType(isSelected: Boolean) = MomensChipButtonType(
+    containerColor = if (isSelected) briefChipColor() else MomensTheme.colors.white,
+    contentColor = if (isSelected) MomensTheme.colors.white else MomensTheme.colors.gray800,
+    textStyle = MomensTheme.typography.captionM10,
+)
+
+@Composable
+private fun SignalFilterType.briefChipColor(): Color = when (this) {
+    SignalFilterType.ALL -> MomensTheme.colors.gray800
+    SignalFilterType.CHANGE -> MomensTheme.colors.pointYellow
+    SignalFilterType.DECISION -> MomensTheme.colors.pointPurple
+    SignalFilterType.QUESTION -> MomensTheme.colors.pointMint
+    SignalFilterType.RISK -> MomensTheme.colors.pointRed
 }
 
 @Preview(showBackground = true)
