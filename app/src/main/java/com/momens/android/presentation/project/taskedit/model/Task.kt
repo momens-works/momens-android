@@ -11,6 +11,7 @@ import com.momens.android.presentation.project.taskdetail.model.TaskDetailModel
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import java.time.LocalDate
 import java.util.UUID
 
 @Immutable
@@ -21,6 +22,7 @@ data class Task(
     val role: TaskRole?,
     val assignee: Assignee?,
     val priority: ImportantLevel,
+    val dueDate: LocalDate,
     val purposeState: String,
     val checklist: PersistentList<ChecklistItemState>,
 ) {
@@ -35,6 +37,7 @@ data class Task(
             role = TaskRole.BACKEND,
             assignee = Assignee("1", "김민지", null),
             priority = ImportantLevel.MEDIUM,
+            dueDate = LocalDate.of(2026, 12, 10),
             purposeState = "사용자 인증 플로우 완성",
             checklist = persistentListOf(
                 ChecklistItemState(id = "1", localId = "1", title = "로그인 API 연동 완료", completed = true),
@@ -51,6 +54,7 @@ fun TaskDetailModel.toEditTask(): Task = Task(
     role = role,
     assignee = assignee?.let { Assignee(id = it.id, name = it.name, url = it.avatarUrl) },
     priority = priority,
+    dueDate = LocalDate.of(2026, 12, 10), // 더미데이터 (수정예정)
     purposeState = purpose ?: "",
     checklist = checklist.items.map {
         ChecklistItemState(

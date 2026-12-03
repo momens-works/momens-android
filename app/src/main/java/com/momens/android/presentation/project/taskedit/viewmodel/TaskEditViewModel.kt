@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
@@ -104,6 +105,12 @@ class TaskEditViewModel @Inject constructor(
     fun changeStatus(status: MomensStatusEditType) {
         _state.updateSuccess { taskEditState ->
             taskEditState.copy(task = taskEditState.task.copy(status = status))
+        }
+    }
+
+    fun changeDueDate(dueDate: LocalDate) {
+        _state.updateSuccess { taskEditState ->
+            taskEditState.copy(task = taskEditState.task.copy(dueDate = dueDate))
         }
     }
 

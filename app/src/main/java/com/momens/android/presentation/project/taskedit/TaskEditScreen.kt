@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.core.common.extension.addFocusCleaner
-import com.momens.android.presentation.project.taskedit.component.rememberDragDropState
 import com.momens.android.core.common.extension.advancedImePadding
 import com.momens.android.core.common.state.UiState
 import com.momens.android.core.designsystem.component.header.MomensHeader
@@ -37,7 +36,6 @@ import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
-import com.momens.android.core.util.successData
 import com.momens.android.presentation.loading.LoadingScreen
 import com.momens.android.presentation.project.model.Assignee
 import com.momens.android.presentation.project.model.TaskRole
@@ -45,12 +43,15 @@ import com.momens.android.presentation.project.taskedit.component.TaskEditComple
 import com.momens.android.presentation.project.taskedit.component.TaskEditOptionSection
 import com.momens.android.presentation.project.taskedit.component.TaskEditPurposeSection
 import com.momens.android.presentation.project.taskedit.component.TaskEditTitleSection
-import com.momens.android.presentation.project.taskedit.component.taskEditChecklistItems
 import com.momens.android.presentation.project.taskedit.component.assignee.TaskEditAssigneeBottomSheet
+import com.momens.android.presentation.project.taskedit.component.duedate.TaskEditDueDateBottomSheet
+import com.momens.android.presentation.project.taskedit.component.rememberDragDropState
 import com.momens.android.presentation.project.taskedit.component.status.TaskEditStatusBottomSheet
+import com.momens.android.presentation.project.taskedit.component.taskEditChecklistItems
 import com.momens.android.presentation.project.taskedit.state.TaskEditSideEffect
 import com.momens.android.presentation.project.taskedit.state.TaskEditState
 import com.momens.android.presentation.project.taskedit.viewmodel.TaskEditViewModel
+import java.time.LocalDate
 
 // 체크리스트 앞에 오는 LazyColumn item 개수(Spacer 4개 + Title/Option/Purpose 섹션 + 체크리스트 헤더).
 // DragDropState가 LazyListState의 전역 index로 동작하므로, 로컬 체크리스트 index와의 변환에 사용된다.
@@ -90,6 +91,7 @@ fun TaskEditRoute(
             onPriorityChange = viewModel::changePriority,
             onAssigneeChange = viewModel::updateAssignee,
             onAssigneeSearchClick = viewModel::getAssignees,
+            onDueDateChange = viewModel::changeDueDate,
             onChecklistTitleChange = viewModel::updateChecklistTitle,
             onChecklistAddClick = viewModel::addChecklistItem,
             onCheckedChange = viewModel::changeCheck,
@@ -99,6 +101,7 @@ fun TaskEditRoute(
             onBackClick = viewModel::navigateUp,
             onAssigneeDeleteClick = viewModel::removeAssignee,
         )
+
         UiState.Empty -> Unit
     }
 }
@@ -112,6 +115,7 @@ private fun TaskEditScreen(
     onPriorityChange: (ImportantLevel) -> Unit,
     onAssigneeChange: (Assignee) -> Unit,
     onAssigneeSearchClick: (String) -> Unit,
+    onDueDateChange: (LocalDate) -> Unit,
     onChecklistAddClick: () -> Unit,
     onCheckedChange: (String, Boolean) -> Unit,
     onChecklistTitleChange: (String, String) -> Unit,
@@ -140,10 +144,13 @@ private fun TaskEditScreen(
     var isStatusOpen by remember { mutableStateOf(false) }
     var isStatusClicked by remember { mutableStateOf(false) }
 
+    var isDueDateOpen by remember { mutableStateOf(false) }
+    var isDueDateClicked by remember { mutableStateOf(false) }
+
     val focusManager = LocalFocusManager.current
     val isImeVisible = WindowInsets.isImeVisible
 
-    LaunchedEffect(isAssigneeClicked, isStatusClicked, isImeVisible) {
+    LaunchedEffect(isAssigneeClicked, isStatusClicked, isDueDateClicked, isImeVisible) {
         if (isAssigneeClicked && !isImeVisible) {
             isAssigneeOpen = true
             isAssigneeClicked = false
@@ -152,6 +159,11 @@ private fun TaskEditScreen(
         if (isStatusClicked && !isImeVisible) {
             isStatusOpen = true
             isStatusClicked = false
+        }
+
+        if (isDueDateClicked && !isImeVisible) {
+            isDueDateOpen = true
+            isDueDateClicked = false
         }
     }
 
@@ -199,10 +211,15 @@ private fun TaskEditScreen(
                     selectedRole = task.role,
                     selectedPriority = task.priority,
                     assigneeName = task.assignee?.name ?: "미지정",
+                    dueDate = task.dueDate,
                     onRoleSelect = onRoleSelect,
                     onPrioritySelect = onPriorityChange,
                     onAssigneeClick = {
                         isAssigneeClicked = true
+                        focusManager.clearFocus()
+                    },
+                    onDueDateClick = {
+                        isDueDateClicked = true
                         focusManager.clearFocus()
                     },
                     modifier = Modifier,
@@ -271,6 +288,17 @@ private fun TaskEditScreen(
             onSearchClick = onAssigneeSearchClick,
         )
     }
+
+    if (isDueDateOpen) {
+        TaskEditDueDateBottomSheet(
+            originalDate = task.dueDate,
+            onDueDateChange = {
+                onDueDateChange(it)
+                isDueDateOpen = false
+            },
+            onDismiss = { isDueDateOpen = false },
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -286,6 +314,7 @@ private fun TaskEditScreenPreview() {
             onRoleSelect = {},
             onPriorityChange = {},
             onAssigneeChange = {},
+            onDueDateChange = {},
             onChecklistAddClick = {},
             onCheckedChange = { _, _ -> },
             onChecklistClearClick = {},

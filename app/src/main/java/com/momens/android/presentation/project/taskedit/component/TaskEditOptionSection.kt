@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.common.extension.noRippleClickable
+import com.momens.android.core.common.extension.toMonthDay
 import com.momens.android.core.designsystem.component.button.MomensButton
 import com.momens.android.core.designsystem.component.importantstatus.MomensImportantStatus
 import com.momens.android.core.designsystem.component.type.ImportantLevel
@@ -27,15 +29,18 @@ import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.TaskRole
+import java.time.LocalDate
 
 @Composable
 fun TaskEditOptionSection(
     selectedRole: TaskRole?,
     selectedPriority: ImportantLevel,
     assigneeName: String,
+    dueDate: LocalDate,
     onRoleSelect: (TaskRole) -> Unit,
     onPrioritySelect: (ImportantLevel) -> Unit,
     onAssigneeClick: () -> Unit,
+    onDueDateClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -106,8 +111,38 @@ fun TaskEditOptionSection(
         MomensButton(
             text = assigneeName,
             onClick = onAssigneeClick,
-            type = MomensButtonType.WHITE
+            type = MomensButtonType.WHITE,
+            modifier = Modifier
+                .padding(bottom = 16.dp)
+                .horizontalScroll(rememberScrollState()),
         )
+
+        Text(
+            text = "마감일",
+            style = MomensTheme.typography.bodyB12,
+            color = MomensTheme.colors.gray700,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Text(
+                text = dueDate.toMonthDay(),
+                style = MomensTheme.typography.bodyM14,
+                color = MomensTheme.colors.gray300,
+                modifier = Modifier
+                    .noRippleClickable(onClick = onDueDateClick)
+                    .padding(vertical = 6.dp),
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth(),
+                thickness = 1.dp,
+                color = MomensTheme.colors.gray300,
+            )
+        }
     }
 }
 
@@ -128,7 +163,9 @@ private fun TaskEditOptionSectionPreview() {
                 selectedPriority = selectedPriority,
                 onPrioritySelect = { selectedPriority = it },
                 assigneeName = "김민지",
+                dueDate = LocalDate.now(),
                 onAssigneeClick = {},
+                onDueDateClick = {},
             )
         }
     }
