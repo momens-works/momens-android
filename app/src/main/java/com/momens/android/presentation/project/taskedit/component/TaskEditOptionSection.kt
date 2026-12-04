@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.room.util.TableInfo
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.common.extension.toMonthDay
 import com.momens.android.core.designsystem.component.button.MomensButton
@@ -66,14 +67,17 @@ fun TaskEditOptionSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TaskRole.entries.forEach { role ->
+                val isSelected = role === selectedRole
+
                 MomensButton(
                     text = role.label,
                     onClick = { onRoleSelect(role) },
-                    type = if (role == selectedRole) {
+                    type = if (isSelected) {
                         MomensButtonType.PRIMARY
                     } else {
                         MomensButtonType.WHITE
                     },
+                    isCheckVisible = isSelected,
                 )
             }
         }
@@ -85,20 +89,27 @@ fun TaskEditOptionSection(
             modifier = Modifier.padding(bottom = 10.dp),
         )
 
-        Row(
+        Column(
             modifier = Modifier
-                .padding(bottom = 16.dp)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            ImportantLevel.entries.forEach { priority ->
-                MomensImportantStatus(
-                    level = priority,
-                    tone = if (priority == selectedPriority) {ImportantTone.BLUE}
-                        else {ImportantTone.WHITE},
-                    modifier = Modifier.noRippleClickable(onClick = {onPrioritySelect(priority)})
-                )
+            ImportantLevel.entries.chunked(2).forEach { rowPriorities ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowPriorities.forEach { priority ->
+                        val isSelectedPriority = priority == selectedPriority
+
+                        MomensImportantStatus(
+                            level = priority,
+                            tone = if (isSelectedPriority) {ImportantTone.BLUE}
+                            else {ImportantTone.WHITE},
+                            modifier = Modifier.noRippleClickable(onClick = {onPrioritySelect(priority)}),
+                            isCheckVisible = isSelectedPriority,
+                        )
+                    }
+                }
             }
+
         }
 
         Text(

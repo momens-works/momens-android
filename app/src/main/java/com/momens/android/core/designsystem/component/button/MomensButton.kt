@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -25,6 +26,7 @@ fun MomensButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isCheckVisible: Boolean = false,
     isSelected: Boolean = false,
     type: MomensButtonType? = null,
 ) {
@@ -53,6 +55,15 @@ fun MomensButton(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (isCheckVisible) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = contentColor,
+                )
+            }
+
             Text(
                 text = text,
                 color = contentColor,
@@ -81,6 +92,7 @@ private fun MomensButtonPreview() {
         ) {
             MomensButton(text = "버튼", onClick = {})
             MomensButton(text = "선택", isSelected = true, onClick = {})
+            MomensButton(text = "선택", isCheckVisible = true, isSelected = true, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.GRAY, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.PRIMARY, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.BLACK, onClick = {})
