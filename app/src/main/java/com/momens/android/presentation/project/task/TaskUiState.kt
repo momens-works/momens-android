@@ -16,7 +16,8 @@ import kotlinx.collections.immutable.toPersistentList
 @Immutable
 data class TaskUiState(
     val title: String = "",
-    val description: String = "여기 지워야함띠니",
+    // TODO: 보드 설명 문구가 확정되면 화면 상태에서 명시적으로 전달한다.
+    val description: String = "",
     val sections: ImmutableList<TaskSectionUiModel> = persistentListOf(),
 ) {
     companion object {
