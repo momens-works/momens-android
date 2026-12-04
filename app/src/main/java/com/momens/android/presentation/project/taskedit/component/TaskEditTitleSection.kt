@@ -22,7 +22,7 @@ fun TaskEditTitleSection(
     titleState: TextFieldState,
     status: MomensStatusEditType,
     modifier: Modifier = Modifier,
-    maxLength: Int = 15,
+    maxLength: Int = 70,
     onStatusClick: () -> Unit,
 ) {
     Row(
