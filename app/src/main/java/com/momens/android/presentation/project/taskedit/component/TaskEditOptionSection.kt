@@ -8,19 +8,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.room.util.TableInfo
+import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.common.extension.toMonthDay
 import com.momens.android.core.designsystem.component.button.MomensButton
@@ -119,14 +125,34 @@ fun TaskEditOptionSection(
             modifier = Modifier.padding(bottom = 8.dp),
         )
 
-        MomensButton(
-            text = assigneeName,
-            onClick = onAssigneeClick,
-            type = MomensButtonType.WHITE,
+        Row(
             modifier = Modifier
                 .padding(bottom = 16.dp)
                 .horizontalScroll(rememberScrollState()),
-        )
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MomensButton(
+                text = assigneeName,
+                onClick = {},
+                type = MomensButtonType.WHITE,
+                modifier = Modifier
+            )
+
+            Icon(
+                painter = painterResource(id = R.drawable.ic_plus),
+                contentDescription = null,
+                tint = MomensTheme.colors.gray500,
+                modifier = Modifier
+                    .noRippleClickable(onClick = onAssigneeClick)
+                    .clip(shape = RoundedCornerShape(4.dp))
+                    .background(
+                        color = MomensTheme.colors.gray200
+                    )
+                    .padding(horizontal = 6.dp, vertical = 7.dp)
+                    .size(12.dp)
+            )
+        }
 
         Text(
             text = "마감일",
