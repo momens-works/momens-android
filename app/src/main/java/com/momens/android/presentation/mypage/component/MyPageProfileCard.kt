@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +42,7 @@ fun MyPageProfileCard(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (profile) {
-            UiState.Loading -> ProfileContent(user = null)
+            UiState.Loading -> ProfileContent(user = null, isLoading = true)
             is UiState.Success -> ProfileContent(user = profile.data)
             UiState.Failure -> ProfileFailure()
             UiState.Empty -> Unit
@@ -52,14 +51,15 @@ fun MyPageProfileCard(
 }
 
 @Composable
-private fun RowScope.ProfileContent(user: MyPageUserModel?) {
-    val isLoading = user == null
+private fun ProfileContent(
+    user: MyPageUserModel?,
+    isLoading: Boolean = false,
+) {
     val skeletonColor = MomensTheme.colors.gray100
 
     ProfileAvatar(imgUrl = user?.imgUrl, isLoading = isLoading)
 
     Column(
-        modifier = Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
