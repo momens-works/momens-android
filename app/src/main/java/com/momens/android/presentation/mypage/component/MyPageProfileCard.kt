@@ -68,7 +68,7 @@ private fun RowScope.ProfileContent(user: MyPageUserModel?) {
             style = MomensTheme.typography.bodyB16,
             modifier = Modifier
                 .then(if (isLoading) Modifier.width(80.dp) else Modifier)
-                .skeleton(visible = isLoading, color = skeletonColor),
+                .skeleton(isVisible = isLoading, color = skeletonColor),
         )
 
         Text(
@@ -77,7 +77,7 @@ private fun RowScope.ProfileContent(user: MyPageUserModel?) {
             style = MomensTheme.typography.bodyM12,
             modifier = Modifier
                 .then(if (isLoading) Modifier.width(140.dp) else Modifier)
-                .skeleton(visible = isLoading, color = skeletonColor),
+                .skeleton(isVisible = isLoading, color = skeletonColor),
         )
     }
 }

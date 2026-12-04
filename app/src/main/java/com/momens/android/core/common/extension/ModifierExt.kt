@@ -153,10 +153,10 @@ fun Modifier.dragToDismiss(
 }
 
 fun Modifier.skeleton(
-    visible: Boolean,
+    isVisible: Boolean,
     color: Color,
     shape: Shape = RoundedCornerShape(4.dp),
-): Modifier = if (visible) {
+): Modifier = if (isVisible) {
     clip(shape).drawWithContent { drawRect(color) }
 } else {
     this
