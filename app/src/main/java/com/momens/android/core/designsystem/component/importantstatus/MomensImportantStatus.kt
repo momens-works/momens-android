@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.R
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -23,13 +25,13 @@ fun MomensImportantStatus(
     level: ImportantLevel,
     tone: ImportantTone,
     modifier: Modifier = Modifier,
+    showCheck: Boolean = false,
 ) {
     val iconRes = when (tone) {
         ImportantTone.GRAY -> level.grayIcon
         ImportantTone.BLUE -> level.blueIcon
         ImportantTone.WHITE -> level.grayIcon
     }
-
     Row(
         modifier = modifier
             .background(
@@ -40,6 +42,14 @@ fun MomensImportantStatus(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        if (showCheck) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_priority_check),
+                contentDescription = null,
+                tint = if (tone == ImportantTone.BLUE) MomensTheme.colors.white else tone.textColor(),
+            )
+        }
+
         Image(
             painter = painterResource(id = iconRes),
             contentDescription = null,
@@ -53,7 +63,6 @@ fun MomensImportantStatus(
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 private fun MomensImportantStatusPreview() {
@@ -65,14 +74,29 @@ private fun MomensImportantStatusPreview() {
             MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.GRAY)
-            MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.BLUE)
-            MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.BLUE)
-            MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.BLUE)
+            MomensImportantStatus(level = ImportantLevel.URGENT, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.WHITE)
             MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.WHITE)
             MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.WHITE)
+            MomensImportantStatus(level = ImportantLevel.URGENT, tone = ImportantTone.WHITE)
         }
     }
 }
 
-
+@Preview(name = "Blue priorities with and without check", showBackground = true)
+@Composable
+private fun MomensImportantStatusSelectedPreview() {
+    MomensTheme {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ImportantLevel.entries.forEach { level ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MomensImportantStatus(level = level, tone = ImportantTone.BLUE)
+                    MomensImportantStatus(level = level, tone = ImportantTone.BLUE, showCheck = true)
+                }
+            }
+        }
+    }
+}
