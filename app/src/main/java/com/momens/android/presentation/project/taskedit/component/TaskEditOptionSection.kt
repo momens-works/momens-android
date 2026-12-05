@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,9 +19,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.button.MomensButton
 import com.momens.android.core.designsystem.component.importantstatus.MomensImportantStatus
 import com.momens.android.core.designsystem.component.type.ImportantLevel
@@ -83,15 +85,23 @@ fun TaskEditOptionSection(
         Row(
             modifier = Modifier
                 .padding(bottom = 16.dp)
+                .selectableGroup()
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ImportantLevel.entries.forEach { priority ->
+                val isSelected = priority == selectedPriority
                 MomensImportantStatus(
                     level = priority,
-                    tone = if (priority == selectedPriority) {ImportantTone.BLUE}
-                        else {ImportantTone.WHITE},
-                    modifier = Modifier.noRippleClickable(onClick = {onPrioritySelect(priority)})
+                    tone = if (isSelected) ImportantTone.BLUE else ImportantTone.WHITE,
+                    showCheck = isSelected,
+                    modifier = Modifier.selectable(
+                        selected = isSelected,
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.RadioButton,
+                        onClick = { onPrioritySelect(priority) },
+                    ),
                 )
             }
         }
