@@ -2,17 +2,18 @@ package com.momens.android.presentation.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.momens.android.core.local.onboarding.OnboardingManager
+import com.momens.android.data.signin.repository.SignInRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val onboardingManager: OnboardingManager,
+    private val signInRepository: SignInRepository,
 ) : ViewModel() {
 
     private val _sideEffect = MutableSharedFlow<OnboardingSideEffect>()
@@ -20,8 +21,13 @@ class OnboardingViewModel @Inject constructor(
 
     fun completeOnboarding() {
         viewModelScope.launch {
-            onboardingManager.saveHasSeenOnboarding(hasSeen = true)
-            _sideEffect.emit(OnboardingSideEffect.NavigateToSignal)
+            signInRepository.completeOnboarding()
+                .onSuccess {
+                    _sideEffect.emit(OnboardingSideEffect.NavigateToSignal)
+                }
+                .onFailure { throwable ->
+                    Timber.e(throwable, "온보딩 완료 기록 실패")
+                }
         }
     }
 }

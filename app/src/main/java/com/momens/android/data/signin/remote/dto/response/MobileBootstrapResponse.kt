@@ -12,6 +12,8 @@ data class MobileBootstrapResponse(
     val defaultProjectId: String?,
     @SerialName("projects")
     val projects: List<MobileBootstrapProjectResponse>,
+    @SerialName("onboarding_completed")
+    val onboardingCompleted: Boolean,
 ) {
     fun toProjectContextModel(): ProjectContextModel = ProjectContextModel(
         projectId = defaultProjectId,

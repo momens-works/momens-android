@@ -26,7 +26,7 @@ class SignInRepositoryImpl @Inject constructor(
 
     override suspend fun signInWithGoogle(
         idToken: String,
-    ): Result<Unit> = suspendRunCatching {
+    ): Result<Boolean> = suspendRunCatching {
         val response = signInRemoteDataSource.postGoogleToken(
             request = SignInTokenRequest(
                 idToken = idToken,
@@ -39,16 +39,18 @@ class SignInRepositoryImpl @Inject constructor(
             refreshToken = response.refreshToken,
         )
 
-        runCatching {
+        val onboardingCompleted = runCatching {
             syncProjectContext()
         }.onFailure {
             tokenManager.clearTokens()
             projectManager.clearProjectContext()
             throw it
-        }
+        }.getOrThrow()
 
         pushDeviceRepository.registerCurrentDevice()
             .onFailure { Timber.tag(TAG).w(it, "푸시 기기 등록 실패") }
+
+        onboardingCompleted
     }
 
     override suspend fun refreshSession(): Result<Unit> {
@@ -87,7 +89,7 @@ class SignInRepositoryImpl @Inject constructor(
         return result
     }
 
-    private suspend fun syncProjectContext() {
+    private suspend fun syncProjectContext(): Boolean {
         val bootstrapResponse = signInRemoteDataSource.getMobileBootstrap()
         projectManager.saveProjectContext(
             projectContext = ProjectContextModel(
@@ -95,6 +97,7 @@ class SignInRepositoryImpl @Inject constructor(
                 avatarUrl = bootstrapResponse.me.avatarUrl,
             ),
         )
+        return bootstrapResponse.onboardingCompleted
     }
 
     override suspend fun signOut(): Result<Unit> = suspendRunCatching {
@@ -104,6 +107,10 @@ class SignInRepositoryImpl @Inject constructor(
         googleCredentialLocalDataSource.clearCredentialState().getOrThrow()
         tokenManager.clearTokens()
         projectManager.clearProjectContext()
+    }
+
+    override suspend fun completeOnboarding(): Result<Unit> = suspendRunCatching {
+        signInRemoteDataSource.completeOnboarding()
     }
 
     private companion object {

@@ -7,6 +7,7 @@ import com.momens.android.data.signin.remote.dto.response.MobileBootstrapRespons
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 interface SignInService {
 
@@ -22,4 +23,7 @@ interface SignInService {
 
     @GET("/api/mobile/bootstrap")
     suspend fun getMobileBootstrap(): MobileBootstrapResponse
+
+    @PUT("/api/mobile/me/onboarding-completion")
+    suspend fun completeOnboarding()
 }
