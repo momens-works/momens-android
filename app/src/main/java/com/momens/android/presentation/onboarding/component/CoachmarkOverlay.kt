@@ -59,6 +59,7 @@ private val CoachBubbleFallbackHeight = 142.dp
 internal fun BoxScope.CoachmarkOverlay(
     step: OnboardingCoachmarkStep,
     targetBounds: Rect?,
+    hasCompletionError: Boolean = false,
     onNextClick: () -> Unit,
 ) {
     val targetHighlightBounds = targetBounds ?: return
@@ -117,6 +118,7 @@ internal fun BoxScope.CoachmarkOverlay(
                 page = "3/3",
                 buttonText = "완료",
                 targetBounds = highlightBounds,
+                hasCompletionError = hasCompletionError,
                 onNextClick = onNextClick,
             )
         }
@@ -202,6 +204,7 @@ private fun BoxScope.CoachBubble(
     page: String,
     buttonText: String,
     targetBounds: Rect,
+    hasCompletionError: Boolean = false,
     onNextClick: () -> Unit,
 ) {
     BoxWithConstraints(
@@ -281,6 +284,13 @@ private fun BoxScope.CoachBubble(
                         style = MomensTheme.typography.bodyM12,
                         color = MomensTheme.colors.gray600,
                     )
+                    if (hasCompletionError) {
+                        Text(
+                            text = "완료 기록에 실패했어요. 다시 시도해 주세요.",
+                            style = MomensTheme.typography.bodyM12,
+                            color = MomensTheme.colors.primary100,
+                        )
+                    }
                 }
 
                 Row(

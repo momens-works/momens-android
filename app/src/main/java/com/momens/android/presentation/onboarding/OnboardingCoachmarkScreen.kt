@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.core.common.extension.collectSideEffect
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.main.component.MomensMainTabBar
@@ -34,7 +35,7 @@ fun OnboardingRoute(
     navigateToSignal: () -> Unit,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
-    var step by remember { mutableStateOf(OnboardingCoachmarkStep.SIGNAL_TITLE) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     viewModel.sideEffect.collectSideEffect {
         when (it) {
@@ -43,29 +44,15 @@ fun OnboardingRoute(
     }
 
     OnboardingScreen(
-        step = step,
+        uiState = uiState,
         paddingValues = paddingValues,
-        onNextClick = {
-            when (step) {
-                OnboardingCoachmarkStep.SIGNAL_TITLE -> {
-                    step = OnboardingCoachmarkStep.SIGNAL_CARD
-                }
-
-                OnboardingCoachmarkStep.SIGNAL_CARD -> {
-                    step = OnboardingCoachmarkStep.MINSU_SUGGESTION
-                }
-
-                OnboardingCoachmarkStep.MINSU_SUGGESTION -> {
-                    viewModel.completeOnboarding()
-                }
-            }
-        }
+        onNextClick = viewModel::onNextClick,
     )
 }
 
 @Composable
 fun OnboardingScreen(
-    step: OnboardingCoachmarkStep,
+    uiState: OnboardingUiState,
     paddingValues: PaddingValues,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -74,7 +61,7 @@ fun OnboardingScreen(
     var signalCardBounds by remember { mutableStateOf<Rect?>(null) }
     var minsuSuggestionBounds by remember { mutableStateOf<Rect?>(null) }
     var screenBounds by remember { mutableStateOf<Rect?>(null) }
-    val targetBounds = when (step) {
+    val targetBounds = when (uiState.step) {
         OnboardingCoachmarkStep.SIGNAL_TITLE -> signalTitleBounds
         OnboardingCoachmarkStep.SIGNAL_CARD -> signalCardBounds
         OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds
@@ -118,8 +105,9 @@ fun OnboardingScreen(
         )
 
         CoachmarkOverlay(
-            step = step,
+            step = uiState.step,
             targetBounds = overlayTargetBounds,
+            hasCompletionError = uiState.hasCompletionError,
             onNextClick = onNextClick,
         )
     }
@@ -128,19 +116,36 @@ fun OnboardingScreen(
 @Preview(showBackground = true)
 @Composable
 private fun OnboardingScreenPreview() {
-    var step by remember { mutableStateOf(OnboardingCoachmarkStep.SIGNAL_TITLE) }
+    var uiState by remember { mutableStateOf(OnboardingUiState()) }
 
     MomensTheme {
         OnboardingScreen(
-            step = step,
+            uiState = uiState,
             paddingValues = PaddingValues(),
             onNextClick = {
-                step = when (step) {
-                    OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
-                    OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
-                    OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
-                }
+                uiState = uiState.copy(
+                    step = when (uiState.step) {
+                        OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
+                        OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
+                        OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
+                    },
+                )
             },
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OnboardingScreenCompletionErrorPreview() {
+    MomensTheme {
+        OnboardingScreen(
+            uiState = OnboardingUiState(
+                step = OnboardingCoachmarkStep.MINSU_SUGGESTION,
+                hasCompletionError = true,
+            ),
+            paddingValues = PaddingValues(),
+            onNextClick = {},
         )
     }
 }
