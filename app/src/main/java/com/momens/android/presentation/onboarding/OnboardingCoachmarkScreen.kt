@@ -58,6 +58,7 @@ fun OnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     var signalTitleBounds by remember { mutableStateOf<Rect?>(null) }
+    var signalTitleSectionBounds by remember { mutableStateOf<Rect?>(null) }
     var signalCardBounds by remember { mutableStateOf<Rect?>(null) }
     var minsuSuggestionBounds by remember { mutableStateOf<Rect?>(null) }
     var screenBounds by remember { mutableStateOf<Rect?>(null) }
@@ -83,6 +84,14 @@ fun OnboardingScreen(
             )
         } ?: bounds
     }
+    val overlayTitleSectionBounds = signalTitleSectionBounds?.let { bounds ->
+        screenBounds?.let { screenBounds ->
+            bounds.offsetBy(
+                horizontal = -screenBounds.left,
+                vertical = -screenBounds.top,
+            )
+        } ?: bounds
+    }
 
     Box(
         modifier = modifier
@@ -95,6 +104,7 @@ fun OnboardingScreen(
     ) {
         OnboardingSignalContent(
             onSignalTitlePositioned = { signalTitleBounds = it },
+            onSignalTitleSectionPositioned = { signalTitleSectionBounds = it },
             onSignalCardPositioned = { signalCardBounds = it },
             onMinsuSuggestionPositioned = { minsuSuggestionBounds = it },
         )
@@ -116,13 +126,14 @@ fun OnboardingScreen(
         CoachmarkOverlay(
             step = uiState.step,
             targetBounds = overlayTargetBounds,
+            bubbleTargetBounds = overlayTitleSectionBounds,
             hasCompletionError = uiState.hasCompletionError,
             onNextClick = onNextClick,
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 360, heightDp = 720)
 @Composable
 private fun OnboardingScreenPreview() {
     var uiState by remember { mutableStateOf(OnboardingUiState()) }

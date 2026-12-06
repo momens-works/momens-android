@@ -2,6 +2,7 @@ package com.momens.android.presentation.onboarding.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,7 +51,6 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.onboarding.OnboardingCoachmarkStep
 
 private val CoachBubbleArrowCenterX = 48.dp
-private val HighlightHorizontalPadding = 4.dp
 private val HighlightVerticalPadding = 4.dp
 private val CoachBubbleFallbackHeight = 142.dp
 
@@ -58,17 +58,14 @@ private val CoachBubbleFallbackHeight = 142.dp
 internal fun BoxScope.CoachmarkOverlay(
     step: OnboardingCoachmarkStep,
     targetBounds: Rect?,
+    bubbleTargetBounds: Rect? = null,
     hasCompletionError: Boolean = false,
     onNextClick: () -> Unit,
 ) {
     val targetHighlightBounds = targetBounds ?: return
     val density = LocalDensity.current
     val highlightBounds = targetHighlightBounds.expand(
-        horizontalPadding = if (step == OnboardingCoachmarkStep.SIGNAL_TITLE) {
-            HighlightHorizontalPadding
-        } else {
-            0.dp
-        },
+        horizontalPadding = 0.dp,
         verticalPadding = HighlightVerticalPadding,
         density = density,
     )
@@ -76,9 +73,8 @@ internal fun BoxScope.CoachmarkOverlay(
     CoachmarkDimOverlay(highlightBounds = highlightBounds)
 
     HighlightFrame(
-        modifier = Modifier
-            .fillMaxWidth()
-            .highlightBounds(bounds = highlightBounds),
+        modifier = Modifier.highlightBounds(bounds = highlightBounds),
+        showBorder = step == OnboardingCoachmarkStep.SIGNAL_TITLE,
     )
 
     when (step) {
@@ -94,7 +90,7 @@ internal fun BoxScope.CoachmarkOverlay(
                 },
                 page = "1/3",
                 buttonText = "다음",
-                targetBounds = highlightBounds,
+                targetBounds = bubbleTargetBounds ?: highlightBounds,
                 onNextClick = onNextClick,
             )
         }
@@ -192,11 +188,19 @@ private fun BoxScope.CoachmarkDimOverlay(
 @Composable
 private fun BoxScope.HighlightFrame(
     modifier: Modifier,
+    showBorder: Boolean,
 ) {
+    val shape = RoundedCornerShape(8.dp)
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape)
+            .then(
+                if (showBorder) {
+                    Modifier.border(1.dp, MomensTheme.colors.primary50, shape)
+                } else {
+                    Modifier
+                },
+            ),
     )
 }
 
