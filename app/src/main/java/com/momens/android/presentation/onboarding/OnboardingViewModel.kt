@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.momens.android.data.signin.repository.SignInRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -20,8 +20,8 @@ class OnboardingViewModel @Inject constructor(
     private val signInRepository: SignInRepository,
 ) : ViewModel() {
 
-    private val _sideEffect = MutableSharedFlow<OnboardingSideEffect>()
-    val sideEffect: SharedFlow<OnboardingSideEffect> = _sideEffect.asSharedFlow()
+    private val _sideEffect = Channel<OnboardingSideEffect>(Channel.BUFFERED)
+    val sideEffect: Flow<OnboardingSideEffect> = _sideEffect.receiveAsFlow()
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
@@ -48,7 +48,7 @@ class OnboardingViewModel @Inject constructor(
         viewModelScope.launch {
             signInRepository.completeOnboarding()
                 .onSuccess {
-                    _sideEffect.emit(OnboardingSideEffect.NavigateToSignal)
+                    _sideEffect.send(OnboardingSideEffect.NavigateToSignal)
                 }
                 .onFailure { throwable ->
                     Timber.e(throwable, "온보딩 완료 기록 실패")
