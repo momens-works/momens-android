@@ -44,7 +44,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
-import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -65,7 +64,11 @@ internal fun BoxScope.CoachmarkOverlay(
     val targetHighlightBounds = targetBounds ?: return
     val density = LocalDensity.current
     val highlightBounds = targetHighlightBounds.expand(
-        horizontalPadding = HighlightHorizontalPadding,
+        horizontalPadding = if (step == OnboardingCoachmarkStep.SIGNAL_TITLE) {
+            HighlightHorizontalPadding
+        } else {
+            0.dp
+        },
         verticalPadding = HighlightVerticalPadding,
         density = density,
     )
@@ -211,26 +214,22 @@ private fun BoxScope.CoachBubble(
         modifier = Modifier.fillMaxSize(),
     ) {
         val density = LocalDensity.current
-        val bubbleWidth = maxWidth.coerceAtMost(320.dp)
+        val horizontalMargin = 20.dp
+        val bubbleWidth = maxWidth - horizontalMargin * 2
         var measuredBubbleHeightPx by remember { mutableIntStateOf(0) }
         val bubbleHeight = if (measuredBubbleHeightPx > 0) {
             with(density) { measuredBubbleHeightPx.toDp() }
         } else {
             CoachBubbleFallbackHeight
         }
-        val screenWidth = maxWidth
         val screenHeight = maxHeight
-        val horizontalMargin = 20.dp
         val verticalGap = 15.dp
 
         val targetTop = with(density) { targetBounds.top.toDp() }
         val targetBottom = with(density) { targetBounds.bottom.toDp() }
         val targetCenterX = with(density) { targetBounds.center.x.toDp() }
 
-        val minBubbleX = horizontalMargin
-        val maxBubbleX = (screenWidth - bubbleWidth - horizontalMargin).coerceAtLeast(horizontalMargin)
-        val preferredBubbleX = targetCenterX - bubbleWidth / 2
-        val bubbleX = preferredBubbleX.coerceIn(minBubbleX, maxBubbleX)
+        val bubbleX = horizontalMargin
         val bottomBubbleY = targetBottom + verticalGap
         val topBubbleY = targetTop - bubbleHeight - verticalGap
         val showBelowTarget = bottomBubbleY + bubbleHeight <= screenHeight - horizontalMargin
@@ -436,14 +435,14 @@ private fun CoachBubblePreview() {
             Rect(
                 left = 20.dp.toPx(),
                 top = 120.dp.toPx(),
-                right = 340.dp.toPx(),
+                right = 373.dp.toPx(),
                 bottom = 220.dp.toPx(),
             )
         }
 
         Box(
             modifier = Modifier
-                .size(width = 360.dp, height = 420.dp)
+                .size(width = 393.dp, height = 420.dp)
                 .background(color = MomensTheme.colors.uiBg),
         ) {
             CoachBubble(

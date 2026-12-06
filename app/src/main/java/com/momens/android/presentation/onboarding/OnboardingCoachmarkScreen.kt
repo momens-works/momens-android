@@ -64,7 +64,16 @@ fun OnboardingScreen(
     val targetBounds = when (uiState.step) {
         OnboardingCoachmarkStep.SIGNAL_TITLE -> signalTitleBounds
         OnboardingCoachmarkStep.SIGNAL_CARD -> signalCardBounds
-        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds
+        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds?.let { suggestionBounds ->
+            signalCardBounds?.let { cardBounds ->
+                Rect(
+                    left = cardBounds.left,
+                    top = suggestionBounds.top,
+                    right = cardBounds.right,
+                    bottom = suggestionBounds.bottom,
+                )
+            } ?: suggestionBounds
+        }
     }
     val overlayTargetBounds = targetBounds?.let { bounds ->
         screenBounds?.let { screenBounds ->
