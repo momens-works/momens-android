@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -42,18 +43,24 @@ fun MomensImportantStatus(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (showCheck) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_priority_check),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (showCheck && tone == ImportantTone.BLUE) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MomensTheme.colors.white,
+                )
+            }
+
+            Image(
+                painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = if (tone == ImportantTone.BLUE) MomensTheme.colors.white else tone.textColor(),
             )
         }
-
-        Image(
-            painter = painterResource(id = iconRes),
-            contentDescription = null,
-        )
 
         Text(
             text = level.text,
