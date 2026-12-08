@@ -11,7 +11,7 @@ import com.momens.android.presentation.project.model.TaskRole
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.taskedit.model.toEditTask
 import com.momens.android.presentation.project.taskedit.model.toTaskEditModel
-import kotlinx.serialization.encodeToString
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -90,7 +90,7 @@ class TaskApiContractTest {
             editTask.copy(titleState = "제목만 수정").toTaskEditModel().toRequest().roles,
         )
 
-        val request = editTask.copy(role = TaskRole.BACKEND)
+        val request = editTask.copy(originalRoles = persistentListOf(TaskRole.BACKEND))
             .toTaskEditModel()
             .toRequest()
 

@@ -1,7 +1,9 @@
 package com.momens.android.presentation.project.taskedit.component.assignee
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -19,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.component.bottomsheet.MomensBottomSheet
+import com.momens.android.core.designsystem.component.button.MomensCtaButton
 import com.momens.android.core.designsystem.component.input.MomensSearchInput
+import com.momens.android.core.designsystem.component.type.MomensCtaType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.Assignee
 import kotlinx.collections.immutable.ImmutableList
@@ -35,6 +39,8 @@ fun TaskEditAssigneeBottomSheet(
     onAssigneeChange: (Assignee) -> Unit,
     onDeleteClick: () -> Unit,
     onSearchClick: (String) -> Unit,
+    onClearClick: () -> Unit = {},
+    onApplyClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     MomensBottomSheet(
@@ -55,16 +61,23 @@ fun TaskEditAssigneeBottomSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            TaskEditAssigneeSection(
+                assignee = selectedAssignee,
+                onDeleteClick = onDeleteClick,
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             MomensSearchInput(
                 state = state,
                 onSearch = {
                     isSearched = true
                     onSearchClick(state.text.toString())
                 },
-                placeholder = "Search",
+                placeholder = "담당자 선택",
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             if (isSearched) {
                 TaskEditAssigneeSearchSection(
@@ -72,12 +85,36 @@ fun TaskEditAssigneeBottomSheet(
                     selectedAssignee = selectedAssignee,
                     onAssigneeClick = { onAssigneeChange(it);  isSearched = false },
                     onDeleteClick = onDeleteClick,
+                    modifier = Modifier.weight(weight = 1f, fill = false),
                 )
-            } else {
-                TaskEditAssigneeSection(
-                    assignee = selectedAssignee,
-                    onDeleteClick = onDeleteClick,
-                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MomensCtaButton(
+                    onClick = onClearClick,
+                    modifier = Modifier.weight(1f),
+                    type = MomensCtaType.CANCEL,
+                ) {
+                    Text(
+                        text = "초기화",
+                        style = MomensTheme.typography.bodyB16,
+                        color = MomensTheme.colors.white
+                    )
+                }
+
+                MomensCtaButton(
+                    onClick = onApplyClick,
+                    modifier = Modifier.weight(1f),
+                    type = MomensCtaType.DEFAULT,
+                ) {
+                    Text(
+                        text = "적용하기",
+                        style = MomensTheme.typography.bodyB16,
+                        color = MomensTheme.colors.white
+                    )
+                }
             }
         }
     }

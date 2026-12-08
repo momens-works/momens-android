@@ -36,11 +36,14 @@ import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.TaskRole
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import java.time.LocalDate
 
 @Composable
 fun TaskEditOptionSection(
-    selectedRole: TaskRole?,
+    selectedRoles: ImmutableList<TaskRole>,
     selectedPriority: ImportantLevel,
     assigneeName: String,
     dueDate: LocalDate,
@@ -73,7 +76,7 @@ fun TaskEditOptionSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TaskRole.entries.forEach { role ->
-                val isSelected = role === selectedRole
+                val isSelected = role in selectedRoles
 
                 MomensButton(
                     text = role.label,
@@ -187,7 +190,7 @@ fun TaskEditOptionSection(
 @Composable
 private fun TaskEditOptionSectionPreview() {
     MomensTheme {
-        var selectedRole by remember { mutableStateOf(TaskRole.BACKEND) }
+        var selectedRoles by remember { mutableStateOf(persistentListOf(TaskRole.BACKEND)) }
         var selectedPriority by remember { mutableStateOf(ImportantLevel.MEDIUM) }
 
         Box(
@@ -195,8 +198,14 @@ private fun TaskEditOptionSectionPreview() {
         ){
             TaskEditOptionSection(
                 modifier = Modifier,
-                selectedRole = selectedRole,
-                onRoleSelect = { selectedRole = it },
+                selectedRoles = selectedRoles,
+                onRoleSelect = { role ->
+                    if (role in selectedRoles) {
+                        selectedRoles.remove(role)
+                    } else {
+                        selectedRoles.add(role).sortedBy { it.ordinal }.toPersistentList()
+                    }
+                },
                 selectedPriority = selectedPriority,
                 onPrioritySelect = { selectedPriority = it },
                 assigneeName = "김민지",

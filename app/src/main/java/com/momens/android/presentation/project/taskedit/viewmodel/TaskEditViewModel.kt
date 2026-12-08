@@ -92,7 +92,13 @@ class TaskEditViewModel @Inject constructor(
 
     fun changeRole(role: TaskRole) {
         _state.updateSuccess { taskEditState ->
-            taskEditState.copy(task = taskEditState.task.copy(role = role))
+            val roles = taskEditState.task.originalRoles
+            val newRoles = if (role in roles) {
+                roles - role
+            } else {
+                (roles + role).sortedBy { it.ordinal }
+            }
+            taskEditState.copy(task = taskEditState.task.copy(originalRoles = newRoles.toImmutableList()))
         }
     }
 

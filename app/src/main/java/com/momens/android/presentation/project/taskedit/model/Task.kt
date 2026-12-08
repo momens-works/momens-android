@@ -46,6 +46,7 @@ data class Task(
                 ChecklistItemState(id = "1", localId = "1", title = "로그인 API 연동 완료", completed = true),
                 ChecklistItemState(id = "2", localId = "2", title = "에러 핸들링 처리", completed = false),
             ),
+            originalRoles = persistentListOf(TaskRole.BACKEND, TaskRole.PM),
         )
     }
 }
@@ -72,12 +73,7 @@ fun TaskDetailModel.toEditTask(): Task = Task(
 
 fun Task.toTaskEditModel(): TaskEditModel = TaskEditModel(
     title = titleState,
-    // 역할을 변경하지 않은 저장에서는 서버의 복수 역할을 그대로 유지한다.
-    roles = if (role == originalRoles.firstOrNull()) {
-        originalRoles.map { it.name.lowercase() }
-    } else {
-        listOfNotNull(role?.name?.lowercase())
-    },
+    roles = originalRoles.map { it.name.lowercase() },
     assigneeId = assignee?.id,
     priority = priority.label,
     status = status.key,

@@ -208,7 +208,7 @@ private fun TaskEditScreen(
 
             item {
                 TaskEditOptionSection(
-                    selectedRole = task.role,
+                    selectedRoles = task.originalRoles,
                     selectedPriority = task.priority,
                     assigneeName = task.assignee?.name ?: "미지정",
                     dueDate = task.dueDate,
