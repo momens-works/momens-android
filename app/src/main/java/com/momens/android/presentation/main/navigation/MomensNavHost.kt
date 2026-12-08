@@ -74,6 +74,8 @@ fun MomensNavHost(
         )
         myPageNavGraph(
             paddingValues = paddingValues,
+            navigateUp = appState::navigateUp,
+            navigateToSignIn = appState::navigateToSignIn,
         )
         signInNavGraph(
             paddingValues = paddingValues,

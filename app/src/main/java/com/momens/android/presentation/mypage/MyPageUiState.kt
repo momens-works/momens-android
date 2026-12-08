@@ -14,3 +14,8 @@ data class MyPageUiState(
 )
 
 enum class LogoutModalState { HIDDEN, CONFIRM, LOADING }
+
+sealed interface MyPageSideEffect {
+    data object NavigateToSignIn : MyPageSideEffect
+    data class LogoutFailed(val message: String) : MyPageSideEffect
+}

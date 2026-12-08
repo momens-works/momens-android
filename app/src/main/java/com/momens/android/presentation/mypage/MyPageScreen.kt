@@ -14,23 +14,22 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.R
 import com.momens.android.core.designsystem.component.header.MomensHeader
-import com.momens.android.core.designsystem.component.modal.MomensModal
+import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.switch.MomensSwitch
 import com.momens.android.core.designsystem.theme.MomensTheme
+import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
+import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.mypage.component.MyPageCard
 import com.momens.android.presentation.mypage.component.MyPageItem
 import com.momens.android.presentation.mypage.component.MyPageLogoutModal
@@ -38,17 +37,35 @@ import com.momens.android.presentation.mypage.component.MyPageLogoutModal
 @Composable
 fun MyPageRoute(
     paddingValues: PaddingValues,
+    navigateUp: () -> Unit,
+    navigateToSignIn: () -> Unit,
     viewModel: MyPageViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val globalUiEvent = LocalGlobalUiEventTrigger.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffect.collect { effect ->
+            when (effect) {
+                MyPageSideEffect.NavigateToSignIn -> navigateToSignIn()
+                is MyPageSideEffect.LogoutFailed -> {
+                    globalUiEvent.showSnackbar(
+                        SnackbarState(content = MomensSnackbarModel(title = effect.message)),
+                    )
+                }
+            }
+        }
+    }
 
     MyPageScreen(
         state = state,
         paddingValues = paddingValues,
-        onBackClick = {},
-        onAlarmChange = {},
+        onBackClick = navigateUp,
+        onAlarmChange = viewModel::changeAlarm,
         onPrivacyPolicyClick = {},
-        onLogOutClick = {},
+        onLogoutItemClick = viewModel::showLogoutModal,
+        onLogoutDismiss = viewModel::dismissLogoutModal,
+        onLogoutConfirm = viewModel::logout,
     )
 }
 
@@ -56,14 +73,14 @@ fun MyPageRoute(
 private fun MyPageScreen(
     state: MyPageUiState,
     paddingValues: PaddingValues,
-    modifier: Modifier = Modifier,
     onBackClick: () -> Unit,
     onAlarmChange: (Boolean) -> Unit,
     onPrivacyPolicyClick: () -> Unit,
-    onLogOutClick: () -> Unit,
+    onLogoutItemClick: () -> Unit,
+    onLogoutDismiss: () -> Unit,
+    onLogoutConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    var showLogoutModal by rememberSaveable { mutableStateOf(false) }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -153,14 +170,14 @@ private fun MyPageScreen(
                     title = "로그아웃",
                     iconColor = MomensTheme.colors.pointRed,
                     textColor = MomensTheme.colors.pointRed,
-                    onClick = { showLogoutModal = true },
+                    onClick = onLogoutItemClick,
                 )
             }
 
             Text(
                 text = "로그아웃은 이 기기의 세션만 종료하며 프로젝트 데이터와 다른 기기의 로그인은 유지됩니다.",
-                style = MomensTheme.typography.bodyM12,
-                color = MomensTheme.colors.gray500,
+                style = MomensTheme.typography.captionM10,
+                color = MomensTheme.colors.gray400,
             )
         }
     }
@@ -171,16 +188,9 @@ private fun MyPageScreen(
         LogoutModalState.CONFIRM,
         LogoutModalState.LOADING -> MyPageLogoutModal(
             isLoading = state.logoutModalState == LogoutModalState.LOADING,
-            onDismiss = { showLogoutModal = false },
-            onConfirm = {
-                showLogoutModal = false
-                onLogOutClick()
-            },
+            onDismiss = onLogoutDismiss,
+            onConfirm = onLogoutConfirm,
         )
-    }
-
-    if (showLogoutModal) {
-
     }
 }
 
@@ -194,7 +204,29 @@ private fun MyPageScreenPreview() {
             onBackClick = {},
             onAlarmChange = {},
             onPrivacyPolicyClick = {},
-            onLogOutClick = {},
+            onLogoutItemClick = {},
+            onLogoutDismiss = {},
+            onLogoutConfirm = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MyPageScreenLogoutModalPreview() {
+    MomensTheme {
+        MyPageScreen(
+            state = MyPageUiState(
+                version = "1.0",
+                logoutModalState = LogoutModalState.CONFIRM,
+            ),
+            paddingValues = PaddingValues(),
+            onBackClick = {},
+            onAlarmChange = {},
+            onPrivacyPolicyClick = {},
+            onLogoutItemClick = {},
+            onLogoutDismiss = {},
+            onLogoutConfirm = {},
         )
     }
 }

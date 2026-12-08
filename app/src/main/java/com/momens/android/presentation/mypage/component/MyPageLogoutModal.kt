@@ -11,7 +11,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.momens.android.core.designsystem.component.modal.MomensModal
 import com.momens.android.core.designsystem.theme.MomensTheme
-import com.momens.android.presentation.mypage.LogoutModalState
 
 @Composable
 fun MyPageLogoutModal(
