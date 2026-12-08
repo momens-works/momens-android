@@ -27,6 +27,7 @@ fun NavGraphBuilder.signalNavGraph(
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
     navigateToTaskDetail: (String) -> Unit,
+    navigateToMyPage: () -> Unit,
 ) {
     composable<Signal> {
         SignalRoute(
@@ -35,6 +36,7 @@ fun NavGraphBuilder.signalNavGraph(
             pendingSignalId = pendingSignalId,
             onPendingSignalConsumed = onPendingSignalConsumed,
             navigateToTaskDetail = navigateToTaskDetail,
+            navigateToMyPage = navigateToMyPage,
         )
     }
 }
