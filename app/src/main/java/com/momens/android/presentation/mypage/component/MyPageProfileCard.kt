@@ -14,6 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +91,7 @@ private fun ProfileAvatar(
     imgUrl: String?,
     isLoading: Boolean,
 ) {
+    var isImageError by remember(imgUrl) { mutableStateOf(false) }
     val avatarModifier = Modifier
         .size(34.dp)
         .clip(CircleShape)
@@ -94,7 +99,7 @@ private fun ProfileAvatar(
     when {
         isLoading -> Box(modifier = avatarModifier.background(color = MomensTheme.colors.gray100))
 
-        imgUrl == null -> Icon(
+        imgUrl == null || isImageError -> Icon(
             painter = painterResource(id = R.drawable.ic_person),
             contentDescription = null,
             tint = MomensTheme.colors.primary50,
@@ -107,6 +112,7 @@ private fun ProfileAvatar(
             model = imgUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            onError = { isImageError = true },
             modifier = avatarModifier.background(color = MomensTheme.colors.gray100),
         )
     }
