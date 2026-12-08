@@ -107,7 +107,7 @@ private fun MyPageScreen(
                         title = "앱 버전",
                         trailing = {
                             Text(
-                                text = state.version,
+                                text = "v${state.version}",
                                 style = MomensTheme.typography.bodyM12,
                                 color = MomensTheme.colors.gray500,
                             )
