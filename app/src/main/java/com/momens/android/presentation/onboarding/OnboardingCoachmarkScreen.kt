@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.core.common.extension.collectSideEffect
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.main.component.MomensMainTabBar
@@ -34,7 +35,7 @@ fun OnboardingRoute(
     navigateToSignal: () -> Unit,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
-    var step by remember { mutableStateOf(OnboardingCoachmarkStep.SIGNAL_TITLE) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     viewModel.sideEffect.collectSideEffect {
         when (it) {
@@ -43,43 +44,47 @@ fun OnboardingRoute(
     }
 
     OnboardingScreen(
-        step = step,
+        uiState = uiState,
         paddingValues = paddingValues,
-        onNextClick = {
-            when (step) {
-                OnboardingCoachmarkStep.SIGNAL_TITLE -> {
-                    step = OnboardingCoachmarkStep.SIGNAL_CARD
-                }
-
-                OnboardingCoachmarkStep.SIGNAL_CARD -> {
-                    step = OnboardingCoachmarkStep.MINSU_SUGGESTION
-                }
-
-                OnboardingCoachmarkStep.MINSU_SUGGESTION -> {
-                    viewModel.completeOnboarding()
-                }
-            }
-        }
+        onNextClick = viewModel::onNextClick,
     )
 }
 
 @Composable
 fun OnboardingScreen(
-    step: OnboardingCoachmarkStep,
+    uiState: OnboardingUiState,
     paddingValues: PaddingValues,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var signalTitleBounds by remember { mutableStateOf<Rect?>(null) }
+    var signalTitleSectionBounds by remember { mutableStateOf<Rect?>(null) }
     var signalCardBounds by remember { mutableStateOf<Rect?>(null) }
     var minsuSuggestionBounds by remember { mutableStateOf<Rect?>(null) }
     var screenBounds by remember { mutableStateOf<Rect?>(null) }
-    val targetBounds = when (step) {
+    val targetBounds = when (uiState.step) {
         OnboardingCoachmarkStep.SIGNAL_TITLE -> signalTitleBounds
         OnboardingCoachmarkStep.SIGNAL_CARD -> signalCardBounds
-        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds
+        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds?.let { suggestionBounds ->
+            signalCardBounds?.let { cardBounds ->
+                Rect(
+                    left = cardBounds.left,
+                    top = suggestionBounds.top,
+                    right = cardBounds.right,
+                    bottom = suggestionBounds.bottom,
+                )
+            } ?: suggestionBounds
+        }
     }
     val overlayTargetBounds = targetBounds?.let { bounds ->
+        screenBounds?.let { screenBounds ->
+            bounds.offsetBy(
+                horizontal = -screenBounds.left,
+                vertical = -screenBounds.top,
+            )
+        } ?: bounds
+    }
+    val overlayTitleSectionBounds = signalTitleSectionBounds?.let { bounds ->
         screenBounds?.let { screenBounds ->
             bounds.offsetBy(
                 horizontal = -screenBounds.left,
@@ -99,6 +104,7 @@ fun OnboardingScreen(
     ) {
         OnboardingSignalContent(
             onSignalTitlePositioned = { signalTitleBounds = it },
+            onSignalTitleSectionPositioned = { signalTitleSectionBounds = it },
             onSignalCardPositioned = { signalCardBounds = it },
             onMinsuSuggestionPositioned = { minsuSuggestionBounds = it },
         )
@@ -118,29 +124,48 @@ fun OnboardingScreen(
         )
 
         CoachmarkOverlay(
-            step = step,
+            step = uiState.step,
             targetBounds = overlayTargetBounds,
+            bubbleTargetBounds = overlayTitleSectionBounds,
+            hasCompletionError = uiState.hasCompletionError,
             onNextClick = onNextClick,
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720)
+@Composable
+private fun OnboardingScreenPreview() {
+    var uiState by remember { mutableStateOf(OnboardingUiState()) }
+
+    MomensTheme {
+        OnboardingScreen(
+            uiState = uiState,
+            paddingValues = PaddingValues(),
+            onNextClick = {
+                uiState = uiState.copy(
+                    step = when (uiState.step) {
+                        OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
+                        OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
+                        OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
+                    },
+                )
+            },
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun OnboardingScreenPreview() {
-    var step by remember { mutableStateOf(OnboardingCoachmarkStep.SIGNAL_TITLE) }
-
+private fun OnboardingScreenCompletionErrorPreview() {
     MomensTheme {
         OnboardingScreen(
-            step = step,
+            uiState = OnboardingUiState(
+                step = OnboardingCoachmarkStep.MINSU_SUGGESTION,
+                hasCompletionError = true,
+            ),
             paddingValues = PaddingValues(),
-            onNextClick = {
-                step = when (step) {
-                    OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
-                    OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
-                    OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
-                }
-            },
+            onNextClick = {},
         )
     }
 }

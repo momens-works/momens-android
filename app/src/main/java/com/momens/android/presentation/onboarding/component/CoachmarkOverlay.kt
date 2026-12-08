@@ -2,6 +2,7 @@ package com.momens.android.presentation.onboarding.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -44,14 +45,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
-import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.onboarding.OnboardingCoachmarkStep
 
 private val CoachBubbleArrowCenterX = 48.dp
-private val HighlightHorizontalPadding = 4.dp
 private val HighlightVerticalPadding = 4.dp
 private val CoachBubbleFallbackHeight = 142.dp
 
@@ -59,12 +58,14 @@ private val CoachBubbleFallbackHeight = 142.dp
 internal fun BoxScope.CoachmarkOverlay(
     step: OnboardingCoachmarkStep,
     targetBounds: Rect?,
+    bubbleTargetBounds: Rect? = null,
+    hasCompletionError: Boolean = false,
     onNextClick: () -> Unit,
 ) {
     val targetHighlightBounds = targetBounds ?: return
     val density = LocalDensity.current
     val highlightBounds = targetHighlightBounds.expand(
-        horizontalPadding = HighlightHorizontalPadding,
+        horizontalPadding = 0.dp,
         verticalPadding = HighlightVerticalPadding,
         density = density,
     )
@@ -72,9 +73,8 @@ internal fun BoxScope.CoachmarkOverlay(
     CoachmarkDimOverlay(highlightBounds = highlightBounds)
 
     HighlightFrame(
-        modifier = Modifier
-            .fillMaxWidth()
-            .highlightBounds(bounds = highlightBounds),
+        modifier = Modifier.highlightBounds(bounds = highlightBounds),
+        showBorder = step == OnboardingCoachmarkStep.SIGNAL_TITLE,
     )
 
     when (step) {
@@ -90,7 +90,7 @@ internal fun BoxScope.CoachmarkOverlay(
                 },
                 page = "1/3",
                 buttonText = "다음",
-                targetBounds = highlightBounds,
+                targetBounds = bubbleTargetBounds ?: highlightBounds,
                 onNextClick = onNextClick,
             )
         }
@@ -117,6 +117,7 @@ internal fun BoxScope.CoachmarkOverlay(
                 page = "3/3",
                 buttonText = "완료",
                 targetBounds = highlightBounds,
+                hasCompletionError = hasCompletionError,
                 onNextClick = onNextClick,
             )
         }
@@ -187,11 +188,19 @@ private fun BoxScope.CoachmarkDimOverlay(
 @Composable
 private fun BoxScope.HighlightFrame(
     modifier: Modifier,
+    showBorder: Boolean,
 ) {
+    val shape = RoundedCornerShape(8.dp)
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(shape)
+            .then(
+                if (showBorder) {
+                    Modifier.border(1.dp, MomensTheme.colors.primary50, shape)
+                } else {
+                    Modifier
+                },
+            ),
     )
 }
 
@@ -202,32 +211,29 @@ private fun BoxScope.CoachBubble(
     page: String,
     buttonText: String,
     targetBounds: Rect,
+    hasCompletionError: Boolean = false,
     onNextClick: () -> Unit,
 ) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize(),
     ) {
         val density = LocalDensity.current
-        val bubbleWidth = maxWidth.coerceAtMost(320.dp)
+        val horizontalMargin = 20.dp
+        val bubbleWidth = maxWidth - horizontalMargin * 2
         var measuredBubbleHeightPx by remember { mutableIntStateOf(0) }
         val bubbleHeight = if (measuredBubbleHeightPx > 0) {
             with(density) { measuredBubbleHeightPx.toDp() }
         } else {
             CoachBubbleFallbackHeight
         }
-        val screenWidth = maxWidth
         val screenHeight = maxHeight
-        val horizontalMargin = 20.dp
         val verticalGap = 15.dp
 
         val targetTop = with(density) { targetBounds.top.toDp() }
         val targetBottom = with(density) { targetBounds.bottom.toDp() }
         val targetCenterX = with(density) { targetBounds.center.x.toDp() }
 
-        val minBubbleX = horizontalMargin
-        val maxBubbleX = (screenWidth - bubbleWidth - horizontalMargin).coerceAtLeast(horizontalMargin)
-        val preferredBubbleX = targetCenterX - bubbleWidth / 2
-        val bubbleX = preferredBubbleX.coerceIn(minBubbleX, maxBubbleX)
+        val bubbleX = horizontalMargin
         val bottomBubbleY = targetBottom + verticalGap
         val topBubbleY = targetTop - bubbleHeight - verticalGap
         val showBelowTarget = bottomBubbleY + bubbleHeight <= screenHeight - horizontalMargin
@@ -281,6 +287,13 @@ private fun BoxScope.CoachBubble(
                         style = MomensTheme.typography.bodyM12,
                         color = MomensTheme.colors.gray600,
                     )
+                    if (hasCompletionError) {
+                        Text(
+                            text = "완료 기록에 실패했어요. 다시 시도해 주세요.",
+                            style = MomensTheme.typography.bodyM12,
+                            color = MomensTheme.colors.primary100,
+                        )
+                    }
                 }
 
                 Row(
@@ -426,14 +439,14 @@ private fun CoachBubblePreview() {
             Rect(
                 left = 20.dp.toPx(),
                 top = 120.dp.toPx(),
-                right = 340.dp.toPx(),
+                right = 373.dp.toPx(),
                 bottom = 220.dp.toPx(),
             )
         }
 
         Box(
             modifier = Modifier
-                .size(width = 360.dp, height = 420.dp)
+                .size(width = 393.dp, height = 420.dp)
                 .background(color = MomensTheme.colors.uiBg),
         ) {
             CoachBubble(

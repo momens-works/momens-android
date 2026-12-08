@@ -29,6 +29,7 @@ import com.momens.android.presentation.onboarding.extension.coachmarkTarget
 @Composable
 fun OnboardingSignalContent(
     onSignalTitlePositioned: (Rect) -> Unit,
+    onSignalTitleSectionPositioned: (Rect) -> Unit,
     onSignalCardPositioned: (Rect) -> Unit,
     onMinsuSuggestionPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
@@ -44,8 +45,8 @@ fun OnboardingSignalContent(
 
         OnboardingSignalTitleSection(
             onTitlePositioned = onSignalTitlePositioned,
-            modifier = Modifier
-                .padding(start = 12.dp, end = 20.dp),
+            onSectionPositioned = onSignalTitleSectionPositioned,
+            modifier = Modifier.padding(start = 12.dp, end = 20.dp),
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -76,26 +77,23 @@ fun OnboardingSignalContent(
 @Composable
 private fun OnboardingSignalTitleSection(
     onTitlePositioned: (Rect) -> Unit,
+    onSectionPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 14.dp, end = 14.dp),
+            .coachmarkTarget(onSectionPositioned),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
             text = "오늘 확인해야 할 시그널",
             modifier = Modifier
                 .fillMaxWidth()
-                .coachmarkTarget(
-                    onTitlePositioned,
-                    startPadding = 6.dp,
-                ),
+                .coachmarkTarget(onTitlePositioned)
+                .padding(start = 8.dp),
             style = MomensTheme.typography.titleB24,
             color = MomensTheme.colors.black,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
 
         Text(
@@ -105,8 +103,6 @@ private fun OnboardingSignalTitleSection(
                 .padding(start = 8.dp, top = 4.dp),
             style = MomensTheme.typography.bodyM14,
             color = MomensTheme.colors.gray500,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -162,12 +158,13 @@ private fun OnboardingSignalCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFEFF1F1)
+@Preview(showBackground = true, backgroundColor = 0xFFEFF1F1, widthDp = 320, heightDp = 720)
 @Composable
 private fun OnboardingSignalContentPreview() {
     MomensTheme {
         OnboardingSignalContent(
             onSignalTitlePositioned = {},
+            onSignalTitleSectionPositioned = {},
             onSignalCardPositioned = {},
             onMinsuSuggestionPositioned = {},
         )

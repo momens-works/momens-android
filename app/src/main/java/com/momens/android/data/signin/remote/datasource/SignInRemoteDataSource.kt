@@ -16,4 +16,5 @@ interface SignInRemoteDataSource {
 
     suspend fun getMobileBootstrap(): MobileBootstrapResponse
 
+    suspend fun completeOnboarding()
 }
