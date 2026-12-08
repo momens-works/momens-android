@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.navigation.compose.NavHost
 import com.momens.android.presentation.brief.navigation.briefNavGraph
+import com.momens.android.presentation.mypage.navigation.myPageNavGraph
 import com.momens.android.presentation.onboarding.navigation.onboardingNavGraph
 import com.momens.android.presentation.project.task.navigation.taskNavGraph
 import com.momens.android.presentation.project.taskdetail.navigation.taskDetailNavGraph
@@ -67,6 +68,9 @@ fun MomensNavHost(
                     ),
                 )
             },
+        )
+        myPageNavGraph(
+            paddingValues = paddingValues,
         )
         signInNavGraph(
             paddingValues = paddingValues,
