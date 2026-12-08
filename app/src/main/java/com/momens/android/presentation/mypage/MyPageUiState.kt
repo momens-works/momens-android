@@ -10,4 +10,7 @@ data class MyPageUiState(
     val profileState: UiState<MyPageUserModel> = UiState.Loading,
     val isAlarmOn: Boolean = true,
     val version: String = BuildConfig.VERSION_NAME,
+    val logoutModalState: LogoutModalState = LogoutModalState.HIDDEN,
 )
+
+enum class LogoutModalState { HIDDEN, CONFIRM, LOADING }
