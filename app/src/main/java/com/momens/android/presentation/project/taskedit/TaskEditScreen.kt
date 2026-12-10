@@ -194,7 +194,7 @@ private fun TaskEditScreen(
                 TaskEditTitleSection(
                     titleState = titleState,
                     status = task.status,
-                    maxLength = 15,
+                    maxLength = 70,
                     onStatusClick = {
                         isStatusClicked = true
                         focusManager.clearFocus()
