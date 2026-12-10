@@ -52,14 +52,15 @@ fun MomensButton(
                 horizontal = 10.dp,
                 vertical = 4.dp,
             ),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isCheckVisible) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_check),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier
+                        .padding(end = 2.dp)
+                        .size(18.dp),
                     tint = contentColor,
                 )
             }
@@ -74,7 +75,9 @@ fun MomensButton(
                 Icon(
                     painter = painterResource(id = trailingIcon.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(trailingIcon.size),
+                    modifier = Modifier
+                        .padding(start = trailingIcon.spacing)
+                        .size(trailingIcon.size),
                     tint = trailingIcon.tint?.invoke() ?: contentColor,
                 )
             }
@@ -100,6 +103,8 @@ private fun MomensButtonPreview() {
             MomensButton(text = "버튼", type = MomensButtonType.WHITE_DROPDOWN, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.PRIMARY_DROPDOWN, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.GRAY_DELETE, onClick = {})
+            MomensButton(text = "버튼", type = MomensButtonType.WHITE_EDIT, onClick = {})
+            MomensButton(text = "버튼", type = MomensButtonType.WHITE_EDIT_EMPTY, onClick = {})
         }
     }
 }

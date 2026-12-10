@@ -53,11 +53,24 @@ enum class MomensButtonType(
         background = { MomensTheme.colors.gray100 },
         trailingIcon = MomensButtonTrailingIcon.DELETE,
     ),
+    WHITE_EDIT(
+        textStyle = { MomensTheme.typography.bodyM12 },
+        textColor = { MomensTheme.colors.gray500 },
+        background = { MomensTheme.colors.white },
+        trailingIcon = MomensButtonTrailingIcon.EDIT,
+    ),
+    WHITE_EDIT_EMPTY(
+        textStyle = { MomensTheme.typography.bodyM12 },
+        textColor = { MomensTheme.colors.gray300 },
+        background = { MomensTheme.colors.white },
+        trailingIcon = MomensButtonTrailingIcon.EDIT,
+    )
 }
 
 enum class MomensButtonTrailingIcon(
     @param: DrawableRes val iconRes: Int,
     val size: Dp,
+    val spacing: Dp = 2.dp,
     val tint: (@Composable () -> Color)? = null,
 ) {
     DROPDOWN(
@@ -69,4 +82,10 @@ enum class MomensButtonTrailingIcon(
         size = 12.dp,
         tint = { MomensTheme.colors.gray500 },
     ),
+    EDIT(
+        iconRes = R.drawable.ic_write,
+        size = 14.dp,
+        spacing = 4.dp,
+        tint = { MomensTheme.colors.gray300 },
+    )
 }
