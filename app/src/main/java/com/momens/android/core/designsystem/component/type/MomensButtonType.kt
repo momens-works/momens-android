@@ -10,7 +10,7 @@ import com.momens.android.R
 import com.momens.android.core.designsystem.theme.MomensTheme
 
 enum class MomensButtonType(
-    val textStyle: @Composable () -> TextStyle,
+    val textStyle: @Composable () -> TextStyle = { MomensTheme.typography.bodyM12 },
     val textColor: @Composable () -> Color,
     val background: @Composable () -> Color,
     val trailingIcon: MomensButtonTrailingIcon? = null,
@@ -21,49 +21,45 @@ enum class MomensButtonType(
         background = { MomensTheme.colors.primary50 },
     ),
     GRAY(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray700 },
         background = { MomensTheme.colors.gray100 },
     ),
     BLACK(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.white },
         background = { MomensTheme.colors.gray800 },
     ),
     WHITE(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray500 },
         background = { MomensTheme.colors.white },
     ),
     PRIMARY_DROPDOWN(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.white },
         background = { MomensTheme.colors.primary50 },
         trailingIcon = MomensButtonTrailingIcon.DROPDOWN,
     ),
     WHITE_DROPDOWN(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray800 },
         background = { MomensTheme.colors.white },
         trailingIcon = MomensButtonTrailingIcon.DROPDOWN,
     ),
     GRAY_DELETE(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray700 },
         background = { MomensTheme.colors.gray100 },
         trailingIcon = MomensButtonTrailingIcon.DELETE,
     ),
     WHITE_EDIT(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray500 },
         background = { MomensTheme.colors.white },
         trailingIcon = MomensButtonTrailingIcon.EDIT,
     ),
     WHITE_EDIT_EMPTY(
-        textStyle = { MomensTheme.typography.bodyM12 },
         textColor = { MomensTheme.colors.gray300 },
         background = { MomensTheme.colors.white },
         trailingIcon = MomensButtonTrailingIcon.EDIT,
+    ),
+    GRAY_EMPTY(
+    textColor = { MomensTheme.colors.gray400 },
+    background = { MomensTheme.colors.gray100 },
     )
 }
 
@@ -87,5 +83,5 @@ enum class MomensButtonTrailingIcon(
         size = 14.dp,
         spacing = 4.dp,
         tint = { MomensTheme.colors.gray300 },
-    )
+    ),
 }

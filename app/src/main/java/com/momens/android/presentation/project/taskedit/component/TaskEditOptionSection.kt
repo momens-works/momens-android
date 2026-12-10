@@ -45,7 +45,7 @@ import java.time.LocalDate
 fun TaskEditOptionSection(
     selectedRoles: ImmutableList<TaskRole>,
     selectedPriority: ImportantLevel,
-    assigneeName: String,
+    assigneeName: String?,
     dueDate: LocalDate,
     onRoleSelect: (TaskRole) -> Unit,
     onPrioritySelect: (ImportantLevel) -> Unit,
@@ -135,26 +135,22 @@ fun TaskEditOptionSection(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MomensButton(
-                text = assigneeName,
-                onClick = {},
-                type = MomensButtonType.WHITE,
-                modifier = Modifier
-            )
-
-            Icon(
-                painter = painterResource(id = R.drawable.ic_plus),
-                contentDescription = null,
-                tint = MomensTheme.colors.gray500,
-                modifier = Modifier
-                    .noRippleClickable(onClick = onAssigneeClick)
-                    .clip(shape = RoundedCornerShape(4.dp))
-                    .background(
-                        color = MomensTheme.colors.gray200
-                    )
-                    .padding(horizontal = 6.dp, vertical = 7.dp)
-                    .size(12.dp)
-            )
+            if (assigneeName == null) {
+                MomensButton(
+                    text = "미지정",
+                    onClick = onAssigneeClick,
+                    type = MomensButtonType.WHITE_EDIT_EMPTY,
+                    modifier = Modifier
+                )
+            }
+            else {
+                MomensButton(
+                    text = assigneeName,
+                    onClick = onAssigneeClick,
+                    type = MomensButtonType.WHITE_EDIT,
+                    modifier = Modifier
+                )
+            }
         }
 
         Text(

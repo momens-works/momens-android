@@ -198,12 +198,8 @@ class TaskEditViewModel @Inject constructor(
         }
     }
 
-    fun updateAssignee(assignee: Assignee) {
+    fun updateAssignee(assignee: Assignee?) {
         _state.updateSuccess { it.copy(task = it.task.copy(assignee = assignee)) }
-    }
-
-    fun removeAssignee() {
-        _state.updateSuccess { it.copy(task = it.task.copy(assignee = null)) }
     }
 
     fun getAssignees(search: String) {

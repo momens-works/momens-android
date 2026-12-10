@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.core.common.extension.stayBehindIme
 import com.momens.android.core.designsystem.component.bottomsheet.MomensBottomSheet
 import com.momens.android.core.designsystem.component.button.MomensCtaButton
 import com.momens.android.core.designsystem.component.input.MomensSearchInput
@@ -33,14 +34,11 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 fun TaskEditAssigneeBottomSheet(
     state: TextFieldState,
-    selectedAssignee: Assignee?,
+    originalAssignee: Assignee?,
     assignees: ImmutableList<Assignee>,
     onDismiss: () -> Unit,
-    onAssigneeChange: (Assignee) -> Unit,
-    onDeleteClick: () -> Unit,
+    onAssigneeChange: (Assignee?) -> Unit,
     onSearchClick: (String) -> Unit,
-    onClearClick: () -> Unit = {},
-    onApplyClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     MomensBottomSheet(
@@ -48,6 +46,7 @@ fun TaskEditAssigneeBottomSheet(
         modifier = modifier,
     ) {
         var isSearched by remember { mutableStateOf(value = false) }
+        var selectedAssignee by remember(originalAssignee) { mutableStateOf(originalAssignee) }
 
         Column(
             modifier = Modifier
@@ -63,7 +62,7 @@ fun TaskEditAssigneeBottomSheet(
 
             TaskEditAssigneeSection(
                 assignee = selectedAssignee,
-                onDeleteClick = onDeleteClick,
+                onDeleteClick = { selectedAssignee = null },
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -83,65 +82,41 @@ fun TaskEditAssigneeBottomSheet(
                 TaskEditAssigneeSearchSection(
                     assignees = assignees,
                     selectedAssignee = selectedAssignee,
-                    onAssigneeClick = { onAssigneeChange(it);  isSearched = false },
-                    onDeleteClick = onDeleteClick,
+                    onAssigneeClick = { selectedAssignee = it },
                     modifier = Modifier.weight(weight = 1f, fill = false),
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.stayBehindIme(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MomensCtaButton(
-                    onClick = onClearClick,
+                    onClick = { selectedAssignee = null },
                     modifier = Modifier.weight(1f),
                     type = MomensCtaType.CANCEL,
                 ) {
                     Text(
-                        text = "초기화",
+                        text = "미지정",
                         style = MomensTheme.typography.bodyB16,
-                        color = MomensTheme.colors.white
+                        color = MomensTheme.colors.white,
                     )
                 }
 
                 MomensCtaButton(
-                    onClick = onApplyClick,
+                    onClick = { onAssigneeChange(selectedAssignee) },
                     modifier = Modifier.weight(1f),
                     type = MomensCtaType.DEFAULT,
                 ) {
                     Text(
                         text = "적용하기",
                         style = MomensTheme.typography.bodyB16,
-                        color = MomensTheme.colors.white
+                        color = MomensTheme.colors.white,
                     )
                 }
             }
-        }
-    }
-}
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-private fun TaskEditAssigneeBottomSheetSearchPreview() {
-    MomensTheme {
-        val previewAssignees = persistentListOf(
-            Assignee(id = "1", name = "강채원", url = null),
-            Assignee(id = "2", name = "김민지", url = null),
-            Assignee(id = "3", name = "이서준", url = null),
-        )
-
-        Box(modifier = Modifier.fillMaxSize()) {
-            TaskEditAssigneeBottomSheet(
-                state = rememberTextFieldState(),
-                selectedAssignee = previewAssignees.first(),
-                assignees = previewAssignees,
-                onDismiss = {},
-                onAssigneeChange = {},
-                onDeleteClick = {},
-                onSearchClick = {},
-            )
         }
     }
 }
@@ -151,16 +126,20 @@ private fun TaskEditAssigneeBottomSheetSearchPreview() {
 @Composable
 private fun TaskEditAssigneeBottomSheetSelectedPreview() {
     MomensTheme {
+        val previewAssignees = persistentListOf(
+            Assignee(id = "1", name = "강채원", url = null),
+            Assignee(id = "2", name = "김민지", url = null),
+            Assignee(id = "3", name = "이서준", url = null),
+        )
         val previewAssignee = Assignee(id = "1", name = "강채원", url = null)
 
         Box(modifier = Modifier.fillMaxSize()) {
             TaskEditAssigneeBottomSheet(
                 state = rememberTextFieldState(),
-                selectedAssignee = previewAssignee,
-                assignees = persistentListOf(),
+                originalAssignee = previewAssignee,
+                assignees = previewAssignees,
                 onDismiss = {},
                 onAssigneeChange = {},
-                onDeleteClick = {},
                 onSearchClick = {},
             )
         }

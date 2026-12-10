@@ -99,7 +99,6 @@ fun TaskEditRoute(
             onChecklistReorder = viewModel::reorderChecklist,
             onSaveClick = viewModel::saveTask,
             onBackClick = viewModel::navigateUp,
-            onAssigneeDeleteClick = viewModel::removeAssignee,
         )
 
         UiState.Empty -> Unit
@@ -113,7 +112,7 @@ private fun TaskEditScreen(
     onStatusChange: (MomensStatusEditType) -> Unit,
     onRoleSelect: (TaskRole) -> Unit,
     onPriorityChange: (ImportantLevel) -> Unit,
-    onAssigneeChange: (Assignee) -> Unit,
+    onAssigneeChange: (Assignee?) -> Unit,
     onAssigneeSearchClick: (String) -> Unit,
     onDueDateChange: (LocalDate) -> Unit,
     onChecklistAddClick: () -> Unit,
@@ -122,7 +121,6 @@ private fun TaskEditScreen(
     onChecklistClearClick: (String) -> Unit,
     onChecklistReorder: (Int, Int) -> Unit,
     onSaveClick: (String, String) -> Unit,
-    onAssigneeDeleteClick: () -> Unit,
     onBackClick: () -> Unit,
     paddingValues: PaddingValues,
     modifier: Modifier = Modifier,
@@ -210,7 +208,7 @@ private fun TaskEditScreen(
                 TaskEditOptionSection(
                     selectedRoles = task.originalRoles,
                     selectedPriority = task.priority,
-                    assigneeName = task.assignee?.name ?: "미지정",
+                    assigneeName = task.assignee?.name,
                     dueDate = task.dueDate,
                     onRoleSelect = onRoleSelect,
                     onPrioritySelect = onPriorityChange,
@@ -280,11 +278,13 @@ private fun TaskEditScreen(
 
         TaskEditAssigneeBottomSheet(
             state = searchState,
-            selectedAssignee = task.assignee,
+            originalAssignee = task.assignee,
             assignees = state.assignees,
             onDismiss = { isAssigneeOpen = false },
-            onAssigneeChange = onAssigneeChange,
-            onDeleteClick = onAssigneeDeleteClick,
+            onAssigneeChange = {
+                onAssigneeChange(it)
+                isAssigneeOpen = false
+            },
             onSearchClick = onAssigneeSearchClick,
         )
     }
@@ -319,7 +319,6 @@ private fun TaskEditScreenPreview() {
             onCheckedChange = { _, _ -> },
             onChecklistClearClick = {},
             onSaveClick = { _, _ -> },
-            onAssigneeDeleteClick = {},
             onAssigneeSearchClick = {},
             onBackClick = {},
             onChecklistTitleChange = { _, _ -> },

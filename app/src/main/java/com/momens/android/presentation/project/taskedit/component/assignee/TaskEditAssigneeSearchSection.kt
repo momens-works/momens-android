@@ -12,9 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.core.designsystem.component.listitem.MomensListItem
+import com.momens.android.core.designsystem.component.type.MomensListItemType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.Assignee
-import com.momens.android.presentation.project.taskedit.component.TaskEditPeopleListItem
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -23,7 +24,6 @@ fun TaskEditAssigneeSearchSection(
     assignees: ImmutableList<Assignee>,
     selectedAssignee: Assignee?,
     onAssigneeClick: (Assignee) -> Unit,
-    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ){
     Column(
@@ -46,12 +46,15 @@ fun TaskEditAssigneeSearchSection(
                     items = assignees,
                     key = { it.id }
                 ){ assignee ->
-                    TaskEditPeopleListItem(
+                    MomensListItem(
                         text = assignee.name,
-                        onClick = { onAssigneeClick(assignee)},
-                        isSelected =  assignee.id == selectedAssignee?.id,
-                        onDeleteClick = onDeleteClick,
+                        onListClick = { onAssigneeClick(assignee) },
                         profileImageUrl = assignee.url,
+                        type = if (assignee.id == selectedAssignee?.id) {
+                            MomensListItemType.ASSIGNED
+                        } else {
+                            MomensListItemType.DEFAULT
+                        },
                     )
                 }
             }
@@ -94,9 +97,12 @@ private fun TaskEditAssigneeSearchSectionPreview() {
                     url = null
                 ),
             ),
-            selectedAssignee = null,
+            selectedAssignee = Assignee(
+                id = "1",
+                name = "강채원",
+                url = null
+            ),
             onAssigneeClick = {},
-            onDeleteClick = {},
         )
     }
 }
@@ -109,7 +115,6 @@ private fun TaskEditAssigneeSearchSectionEmptyPreview() {
             assignees = persistentListOf(),
             selectedAssignee = null,
             onAssigneeClick = {},
-            onDeleteClick = {},
         )
     }
 }
