@@ -24,12 +24,12 @@ fun TaskEmptyView(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.weight(1f))
         MomensEmptyView(
             text = "조건에 맞는 태스크가 없습니다",
             textColor = MomensTheme.colors.gray400,
         )
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.weight(0.5f))
         MomensCtaButton(
             onClick = onClearFilters,
             type = MomensCtaType.RESET,
@@ -40,6 +40,7 @@ fun TaskEmptyView(
                 style = MomensTheme.typography.bodyB16,
             )
         }
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
@@ -47,6 +48,9 @@ fun TaskEmptyView(
 @Composable
 private fun TaskEmptyViewPreview() {
     MomensTheme {
-        TaskEmptyView(onClearFilters = {})
+        TaskEmptyView(
+            onClearFilters = {},
+            modifier = Modifier.height(600.dp),
+        )
     }
 }
