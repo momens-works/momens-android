@@ -9,6 +9,7 @@ import com.momens.android.presentation.mypage.model.MyPageUserModel
 data class MyPageUiState(
     val profileState: UiState<MyPageUserModel> = UiState.Loading,
     val isAlarmOn: Boolean = true,
+    val isAlarmSwitching: Boolean = false,
     val version: String = BuildConfig.VERSION_NAME,
     val logoutModalState: LogoutModalState = LogoutModalState.HIDDEN,
 )

@@ -2,7 +2,12 @@ package com.momens.android.presentation.mypage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.momens.android.core.common.extension.updateSuccess
+import com.momens.android.core.common.util.successData
+import com.momens.android.data.pushdevice.repository.PushDeviceRepository
 import com.momens.android.data.signin.repository.SignInRepository
+import com.momens.android.presentation.project.taskedit.model.toTaskEditModel
+import com.momens.android.presentation.project.taskedit.state.TaskEditSideEffect
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MyPageViewModel @Inject constructor(
     private val signInRepository: SignInRepository,
+    private val pushDeviceRepository: PushDeviceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyPageUiState())
     val state: StateFlow<MyPageUiState> = _state.asStateFlow()
@@ -24,7 +30,23 @@ class MyPageViewModel @Inject constructor(
     val sideEffect = _sideEffect.asSharedFlow()
 
     fun changeAlarm(isOn: Boolean) {
-        _state.update { it.copy(isAlarmOn = isOn) }
+        if (_state.value.isAlarmSwitching) return
+
+        _state.update { it.copy(isAlarmOn = isOn, isAlarmSwitching = true) }
+
+        viewModelScope.launch {
+            val result = if (isOn) {
+                pushDeviceRepository.registerCurrentDevice()
+            } else {
+                pushDeviceRepository.deactivateCurrentDevice()
+            }
+
+            result.onFailure {
+                _state.update { it.copy(isAlarmOn = !isOn) }
+            }
+
+            _state.update { it.copy(isAlarmSwitching = false) }
+        }
     }
 
     fun showLogoutModal() {
