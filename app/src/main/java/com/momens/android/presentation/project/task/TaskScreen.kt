@@ -35,11 +35,14 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.loading.LoadingScreen
+import com.momens.android.presentation.main.component.MomensMainTabBar
+import com.momens.android.presentation.main.type.MainTab
 import com.momens.android.presentation.project.task.component.TaskBottomSheet
 import com.momens.android.presentation.project.task.component.TaskEmptyView
 import com.momens.android.presentation.project.task.component.TaskFilterBar
 import com.momens.android.presentation.project.task.component.TaskStatusBox
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
+import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun TaskRoute(
@@ -154,7 +157,7 @@ private fun TaskScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = 16.dp),
                 )
             } else {
                 LazyColumn(
@@ -229,19 +232,29 @@ private fun TaskScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 375, heightDp = 798)
 @Composable
 private fun TaskScreenEmptyPreview() {
     MomensTheme {
-        Scaffold { innerPadding ->
-            TaskScreen(
-                paddingValues = innerPadding,
-                uiState = TaskUiState.FakeFilterEmpty,
-                avatarUrl = null,
-                onTaskClick = {},
-                onProfileClick = {},
-                onRegisterClick = { _, _, _ -> },
-                onClearFilters = {},
+        Box {
+            Scaffold { innerPadding ->
+                TaskScreen(
+                    paddingValues = innerPadding,
+                    uiState = TaskUiState.FakeFilterEmpty,
+                    avatarUrl = null,
+                    onTaskClick = {},
+                    onProfileClick = {},
+                    onRegisterClick = { _, _, _ -> },
+                    onClearFilters = {},
+                )
+            }
+            MomensMainTabBar(
+                tabs = MainTab.entries.toImmutableList(),
+                selectedTab = MainTab.TASK,
+                onTabClick = {},
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp),
             )
         }
     }

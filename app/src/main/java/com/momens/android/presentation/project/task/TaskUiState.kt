@@ -111,7 +111,7 @@ data class TaskUiState(
                 TaskFilterUiModel.DueDate(
                     CalendarSelection.Range(LocalDate.of(2026, 10, 20), LocalDate.of(2026, 11, 2)),
                 ),
-                TaskFilterUiModel.Priority(persistentListOf(ImportantLevel.HIGH)),
+                TaskFilterUiModel.Priority(persistentListOf(ImportantLevel.HIGH, ImportantLevel.MEDIUM)),
             ),
         )
     }
