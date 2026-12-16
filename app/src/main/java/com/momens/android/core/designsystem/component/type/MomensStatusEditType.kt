@@ -17,7 +17,7 @@ enum class MomensStatusEditType(
     ),
     TODO(
         key = "todo",
-        label = "투두",
+        label = "할 일",
         iconRes = R.drawable.ic_todo,
     ),
     IN_PROGRESS(

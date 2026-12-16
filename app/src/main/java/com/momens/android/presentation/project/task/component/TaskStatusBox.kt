@@ -17,6 +17,7 @@ import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.task.model.TaskItemData
+import com.momens.android.presentation.project.task.extension.withAdditionalCount
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -43,10 +44,11 @@ fun TaskStatusBox(
             tasks.forEach { task ->
                 TaskListItem(
                     text = task.title,
-                    label = task.role?.text,
+                    label = task.roles.firstOrNull()?.text?.withAdditionalCount(task.roles.size) ?: task.role?.text,
                     level = task.priority,
-                    tone = task.tone,
-                    count = task.materialCount.toString(),
+                    count = task.materialCount,
+                    assigneeName = task.assignee?.name,
+                    dueDate = task.dueDate,
                     onClick = { onTaskClick(task) },
                 )
             }
@@ -64,6 +66,7 @@ private fun TaskStatusBoxPreview() {
                 id = "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                 title = "text",
                 role = MomensTaskButtonType.FRONTEND,
+                roles = persistentListOf(MomensTaskButtonType.FRONTEND, MomensTaskButtonType.DESIGN),
                 priority = ImportantLevel.LOW,
                 materialCount = 4,
                 tone = ImportantTone.WHITE,
@@ -102,7 +105,7 @@ private fun TaskStatusBoxPreview() {
                             title = "text",
                             role = MomensTaskButtonType.FRONTEND,
                             priority = ImportantLevel.MEDIUM,
-                            materialCount = 2,
+                            materialCount = 4,
                             tone = ImportantTone.WHITE,
                         ),
                     ),
