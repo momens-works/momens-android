@@ -47,7 +47,7 @@ class MyPageViewModel @Inject constructor(
                 }
                 .onFailure {
                     _state.update { state -> state.copy(logoutModalState = LogoutModalState.HIDDEN) }
-                    _sideEffect.emit(MyPageSideEffect.LogoutFailed(message = "로그아웃에 실패했습니다."))
+                    _sideEffect.emit(MyPageSideEffect.LogoutFailed(message = "로그아웃하지 못했어요. 다시 시도해 주세요."))
                 }
         }
     }
