@@ -2,40 +2,43 @@ package com.momens.android.presentation.project.task.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
-import com.momens.android.core.designsystem.component.importantstatus.MomensImportantStatus
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.effect.momensUiShadow
 import com.momens.android.core.designsystem.theme.MomensTheme
+import java.time.LocalDate
 
 @Composable
 fun TaskListItem(
     text: String,
     label: String?,
     level: ImportantLevel,
-    tone: ImportantTone,
-    count: String,
+    count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    assigneeName: String? = null,
+    dueDate: LocalDate? = null,
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .momensUiShadow()
@@ -44,39 +47,75 @@ fun TaskListItem(
                 shape = RoundedCornerShape(8.dp),
             )
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = text,
-                color = MomensTheme.colors.gray900,
-                style = MomensTheme.typography.bodyB14,
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                label?.let {
-                    TaskListItemLabel(label = it)
+                Text(
+                    text = text,
+                    color = MomensTheme.colors.gray900,
+                    style = MomensTheme.typography.bodyB14,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    label?.let { TaskListItemLabel(label = it) }
+                    assigneeName?.let { TaskListItemLabel(label = it) }
                 }
+            }
+            Icon(
+                painter = painterResource(id = R.drawable.ic_next),
+                contentDescription = null,
+                tint = MomensTheme.colors.black,
+                modifier = Modifier.size(24.dp),
+            )
+        }
 
-                MomensImportantStatus(level = level, tone = tone)
+        HorizontalDivider(color = MomensTheme.colors.gray100)
 
-                TaskListItemCount(
-                    count = count
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            dueDate?.let { date ->
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_calendar),
+                    contentDescription = null,
+                    tint = MomensTheme.colors.gray600,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = "${date.monthValue}/${date.dayOfMonth}",
+                    color = MomensTheme.colors.gray600,
+                    style = MomensTheme.typography.bodyM12,
+                    modifier = Modifier.padding(start = 4.dp),
                 )
             }
+            Spacer(modifier = Modifier.weight(1f))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = level.grayIcon),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = level.text,
+                    color = MomensTheme.colors.gray600,
+                    style = MomensTheme.typography.bodyM12,
+                )
+            }
+            TaskListItemCount(count = count.toString())
         }
-        Icon(
-            painter = painterResource(id = R.drawable.ic_next),
-            contentDescription = null,
-            tint = MomensTheme.colors.black,
-        )
     }
 }
 
@@ -85,15 +124,14 @@ private fun TaskListItemLabel(
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Row(
         modifier = modifier
             .background(
-                color = MomensTheme.colors.primary10,
+                color = MomensTheme.colors.gray100,
                 shape = RoundedCornerShape(4.dp),
             )
             .padding(horizontal = 10.dp, vertical = 4.dp),
-
-        ) {
+    ) {
         Text(
             text = label,
             color = MomensTheme.colors.gray700,
@@ -108,7 +146,7 @@ private fun TaskListItemCount(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.padding(start = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -131,18 +169,38 @@ private fun TaskListItemCount(
 @Composable
 private fun TaskListItemPreview() {
     MomensTheme {
-        Box(
+        Row(
             modifier = Modifier
-                .background(color = MomensTheme.colors.black)
+                .background(color = MomensTheme.colors.uiBg)
                 .padding(10.dp),
-
-            ) {
+        ) {
             TaskListItem(
                 text = "text",
                 label = "Android",
                 level = ImportantLevel.LOW,
-                tone = ImportantTone.WHITE,
-                count = "2",
+                count = 2,
+                onClick = {},
+                assigneeName = "강채원",
+                dueDate = LocalDate.of(2026, 9, 25),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TaskListItemLongTitleWithoutAssigneeOrDueDatePreview() {
+    MomensTheme {
+        Row(
+            modifier = Modifier
+                .background(color = MomensTheme.colors.uiBg)
+                .padding(10.dp),
+        ) {
+            TaskListItem(
+                text = "123456789012345...",
+                label = "Android",
+                level = ImportantLevel.HIGH,
+                count = 0,
                 onClick = {},
             )
         }

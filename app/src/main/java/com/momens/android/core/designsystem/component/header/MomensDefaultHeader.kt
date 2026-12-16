@@ -33,7 +33,7 @@ fun MomensDefaultHeader(
         modifier = modifier
             .fillMaxWidth()
             .background(backgroundColor)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Icon(
             painter = painterResource(id = R.drawable.ic_momens_logo),
