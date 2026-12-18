@@ -34,6 +34,7 @@ import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.mypage.component.MyPageCard
 import com.momens.android.presentation.mypage.component.MyPageItem
 import com.momens.android.presentation.mypage.component.MyPageLogoutModal
+import com.momens.android.presentation.mypage.component.MyPageProfileCard
 
 @Composable
 fun MyPageRoute(
@@ -67,6 +68,7 @@ fun MyPageRoute(
         onLogoutItemClick = viewModel::showLogoutModal,
         onLogoutDismiss = viewModel::dismissLogoutModal,
         onLogoutConfirm = viewModel::logout,
+        onReLoadClick = {},
     )
 }
 
@@ -80,6 +82,7 @@ private fun MyPageScreen(
     onLogoutItemClick: () -> Unit,
     onLogoutDismiss: () -> Unit,
     onLogoutConfirm: () -> Unit,
+    onReLoadClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -102,7 +105,10 @@ private fun MyPageScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            // 프로필카드
+            MyPageProfileCard(
+                profile = state.profileState,
+                onReLoadClick = onReLoadClick,
+            )
 
             MyPageCard {
                 MyPageItem(
@@ -208,6 +214,7 @@ private fun MyPageScreenPreview() {
             onLogoutItemClick = {},
             onLogoutDismiss = {},
             onLogoutConfirm = {},
+            onReLoadClick = {}
         )
     }
 }
@@ -228,6 +235,7 @@ private fun MyPageScreenLogoutModalPreview() {
             onLogoutItemClick = {},
             onLogoutDismiss = {},
             onLogoutConfirm = {},
+            onReLoadClick = {}
         )
     }
 }
