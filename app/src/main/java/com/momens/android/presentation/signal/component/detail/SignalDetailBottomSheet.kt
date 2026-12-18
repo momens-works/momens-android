@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,7 +35,10 @@ fun SignalDetailBottomSheet(
     onDeleteClick: () -> Unit,
     onRegisterTaskClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onReviewedClick: () -> Unit = {},
 ) {
+    var isDeleteDialogVisible by remember { mutableStateOf(false) }
+
     MomensBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
@@ -47,7 +54,7 @@ fun SignalDetailBottomSheet(
 
             Text(
                 text = signal.title,
-                style = MomensTheme.typography.titleB20,
+                style = MomensTheme.typography.bodyB16,
                 color = MomensTheme.colors.black,
             )
 
@@ -76,10 +83,21 @@ fun SignalDetailBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             SignalDetailActionButtons(
-                onDeleteClick = onDeleteClick,
+                onDeleteClick = { isDeleteDialogVisible = true },
+                onReviewedClick = onReviewedClick,
                 onRegisterTaskClick = onRegisterTaskClick,
             )
         }
+    }
+
+    if (isDeleteDialogVisible) {
+        SignalDeleteDialog(
+            onDismiss = { isDeleteDialogVisible = false },
+            onConfirm = {
+                isDeleteDialogVisible = false
+                onDeleteClick()
+            },
+        )
     }
 }
 
