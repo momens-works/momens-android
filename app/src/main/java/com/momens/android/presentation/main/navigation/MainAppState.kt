@@ -14,6 +14,7 @@ import com.momens.android.core.model.fcm.PushData
 import com.momens.android.core.model.fcm.PushDestination
 import com.momens.android.presentation.brief.navigation.navigateToBrief
 import com.momens.android.presentation.main.type.MainTab
+import com.momens.android.presentation.mypage.navigation.navigateToMyPage
 import com.momens.android.presentation.onboarding.navigation.navigateToOnboarding
 import com.momens.android.presentation.project.task.navigation.navigateToTask
 import com.momens.android.presentation.project.taskdetail.navigation.navigateToTaskDetail
@@ -115,6 +116,10 @@ class MainAppState(
 
     fun navigateToTaskEdit(taskEdit: TaskEdit, navOptions: NavOptions? = keepStackNavOptions) {
         navController.navigateToTaskEdit(taskEdit = taskEdit, navOptions = navOptions)
+    }
+
+    fun navigateToMyPage(navOptions: NavOptions? = keepStackNavOptions) {
+        navController.navigateToMyPage(navOptions = navOptions)
     }
 
     fun navigateUp() {
