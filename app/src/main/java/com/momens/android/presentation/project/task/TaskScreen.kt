@@ -43,6 +43,7 @@ import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 fun TaskRoute(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
+    navigateToMyPage: () -> Unit,
     viewModel: TaskViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,6 +101,7 @@ fun TaskRoute(
                 onTaskClick = navigateToTaskDetail,
                 uiState = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
+                onProfileClick = navigateToMyPage,
                 onRegisterClick = viewModel::addTask,
             )
 
@@ -112,6 +114,7 @@ private fun TaskScreen(
     paddingValues: PaddingValues,
     uiState: TaskUiState,
     avatarUrl: String?,
+    onProfileClick: () -> Unit,
     onTaskClick: (String) -> Unit,
     onRegisterClick: (title: String, role: MomensTaskButtonType, priority: ImportantLevel) -> Unit,
     modifier: Modifier = Modifier,
@@ -135,7 +138,7 @@ private fun TaskScreen(
     ) {
         Column {
             MomensDefaultHeader(
-                onProfileClick = {},
+                onProfileClick = onProfileClick,
                 avatarUrl = avatarUrl,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
@@ -209,6 +212,7 @@ private fun TaskScreenPreview() {
                 paddingValues = innerPadding,
                 uiState = TaskUiState.Fake,
                 avatarUrl = null,
+                onProfileClick = {},
                 onTaskClick = {},
                 onRegisterClick = { _, _, _ -> },
             )
@@ -225,6 +229,7 @@ private fun TaskScreenEmptyPreview() {
                 paddingValues = innerPadding,
                 uiState = TaskUiState.FakeEmpty,
                 avatarUrl = null,
+                onProfileClick = {},
                 onTaskClick = {},
                 onRegisterClick = { _, _, _ -> },
             )

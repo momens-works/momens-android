@@ -45,14 +45,17 @@ fun MomensNavHost(
                 appState.navigateToTask()
                 appState.navigateToTaskDetail(taskId = taskId)
             },
+            navigateToMyPage = appState::navigateToMyPage,
         )
         briefNavGraph(
             paddingValues = paddingValues,
             tabBarHeight = tabBarHeight,
+            navigateToMyPage = appState::navigateToMyPage,
         )
         taskNavGraph(
             paddingValues = paddingValues,
             navigateToTaskDetail = appState::navigateToTaskDetail,
+            navigateToMyPage = appState::navigateToMyPage,
         )
         taskEditNavGraph(
             paddingValues = paddingValues,
@@ -71,6 +74,8 @@ fun MomensNavHost(
         )
         myPageNavGraph(
             paddingValues = paddingValues,
+            navigateUp = appState::navigateUp,
+            navigateToSignIn = appState::navigateToSignIn,
         )
         signInNavGraph(
             paddingValues = paddingValues,
