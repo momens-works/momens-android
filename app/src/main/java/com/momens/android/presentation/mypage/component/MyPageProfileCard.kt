@@ -15,23 +15,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.common.extension.skeleton
 import com.momens.android.core.common.state.UiState
+import com.momens.android.core.designsystem.component.profile.MomensDefaultProfileIcon
+import com.momens.android.core.designsystem.component.profile.MomensProfile
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.mypage.model.MyPageUserModel
 
@@ -87,7 +81,7 @@ private fun ProfileSkeleton() {
 private fun ProfileContent(
     user: MyPageUserModel,
 ) {
-    ProfileAvatar(imgUrl = user.imgUrl)
+    MomensProfile(imgUrl = user.imgUrl)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -107,48 +101,6 @@ private fun ProfileContent(
 }
 
 @Composable
-private fun ProfileAvatar(
-    imgUrl: String?,
-) {
-    var isImageError by remember(imgUrl) { mutableStateOf(false) }
-
-    if (imgUrl == null || isImageError) {
-        DefaultProfileIcon(
-            tint = MomensTheme.colors.primary50,
-            backgroundColor = MomensTheme.colors.primary10,
-        )
-    } else {
-        AsyncImage(
-            model = imgUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            onError = { isImageError = true },
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(color = MomensTheme.colors.gray100),
-        )
-    }
-}
-
-@Composable
-private fun DefaultProfileIcon(
-    tint: Color,
-    backgroundColor: Color,
-) {
-    Icon(
-        painter = painterResource(id = R.drawable.ic_person),
-        contentDescription = null,
-        tint = tint,
-        modifier = Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(color = backgroundColor)
-            .padding(all = 5.dp),
-    )
-}
-
-@Composable
 private fun ProfileFailure(
     modifier: Modifier = Modifier,
     onReLoadClick: () -> Unit,
@@ -159,7 +111,7 @@ private fun ProfileFailure(
             .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DefaultProfileIcon(
+        MomensDefaultProfileIcon(
             tint = MomensTheme.colors.gray400,
             backgroundColor = MomensTheme.colors.gray100,
         )
