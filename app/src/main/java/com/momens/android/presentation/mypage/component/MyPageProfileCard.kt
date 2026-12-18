@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,7 +50,7 @@ fun MyPageProfileCard(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (profile) {
-            UiState.Loading -> ProfileContent(user = null, isLoading = true)
+            UiState.Loading -> ProfileSkeleton()
             is UiState.Success -> ProfileContent(user = profile.data)
             UiState.Failure -> ProfileFailure(onReLoadClick = onReLoadClick)
             UiState.Empty -> Unit
@@ -58,31 +59,49 @@ fun MyPageProfileCard(
 }
 
 @Composable
-private fun ProfileContent(
-    user: MyPageUserModel?,
-    isLoading: Boolean = false,
-) {
-    ProfileAvatar(imgUrl = user?.imgUrl, isLoading = isLoading)
+private fun ProfileSkeleton() {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .skeleton(isVisible = true, shape = CircleShape),
+    )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(if (isLoading) 9.dp else 2.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 94.dp, height = 12.dp)
+                .skeleton(isVisible = true),
+        )
+
+        Box(
+            modifier = Modifier
+                .size(width = 130.dp, height = 12.dp)
+                .skeleton(isVisible = true),
+        )
+    }
+}
+
+@Composable
+private fun ProfileContent(
+    user: MyPageUserModel,
+) {
+    ProfileAvatar(imgUrl = user.imgUrl)
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            text = user?.name.orEmpty(),
+            text = user.name,
             color = MomensTheme.colors.black,
             style = MomensTheme.typography.bodyB16,
-            modifier = Modifier
-                .then(if (isLoading) Modifier.size(94.dp, 12.dp) else Modifier)
-                .skeleton(isVisible = isLoading),
         )
 
         Text(
-            text = user?.email.orEmpty(),
+            text = user.email,
             color = MomensTheme.colors.gray500,
             style = MomensTheme.typography.bodyM12,
-            modifier = Modifier
-                .then(if (isLoading) Modifier.size(130.dp, 12.dp) else Modifier)
-                .skeleton(isVisible = isLoading),
         )
     }
 }
@@ -90,43 +109,43 @@ private fun ProfileContent(
 @Composable
 private fun ProfileAvatar(
     imgUrl: String?,
-    isLoading: Boolean,
-    isFailure: Boolean = false,
 ) {
     var isImageError by remember(imgUrl) { mutableStateOf(false) }
-    val avatarModifier = Modifier
-        .size(34.dp)
-        .clip(CircleShape)
 
-    when {
-        isLoading -> Box(modifier = avatarModifier.background(color = MomensTheme.colors.gray100))
-
-        imgUrl == null || isImageError -> Icon(
-            painter = painterResource(id = R.drawable.ic_person),
-            contentDescription = null,
+    if (imgUrl == null || isImageError) {
+        DefaultProfileIcon(
             tint = MomensTheme.colors.primary50,
-            modifier = avatarModifier
-                .background(color = MomensTheme.colors.primary10)
-                .padding(all = 5.dp),
+            backgroundColor = MomensTheme.colors.primary10,
         )
-
-        isFailure -> Icon(
-            painter = painterResource(id = R.drawable.ic_person),
-            contentDescription = null,
-            tint = MomensTheme.colors.gray400,
-            modifier = avatarModifier
-                .background(color = MomensTheme.colors.gray100)
-                .padding(all = 5.dp),
-        )
-
-        else -> AsyncImage(
+    } else {
+        AsyncImage(
             model = imgUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             onError = { isImageError = true },
-            modifier = avatarModifier.background(color = MomensTheme.colors.gray100),
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(color = MomensTheme.colors.gray100),
         )
     }
+}
+
+@Composable
+private fun DefaultProfileIcon(
+    tint: Color,
+    backgroundColor: Color,
+) {
+    Icon(
+        painter = painterResource(id = R.drawable.ic_person),
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(color = backgroundColor)
+            .padding(all = 5.dp),
+    )
 }
 
 @Composable
@@ -140,7 +159,10 @@ private fun ProfileFailure(
             .padding(vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProfileAvatar(imgUrl = null, isLoading = false, isFailure = true)
+        DefaultProfileIcon(
+            tint = MomensTheme.colors.gray400,
+            backgroundColor = MomensTheme.colors.gray100,
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 
