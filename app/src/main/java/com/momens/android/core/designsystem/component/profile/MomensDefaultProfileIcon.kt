@@ -17,12 +17,13 @@ import com.momens.android.R
 fun MomensDefaultProfileIcon(
     tint: Color,
     backgroundColor: Color,
+    modifier: Modifier = Modifier,
 ) {
     Icon(
         painter = painterResource(id = R.drawable.ic_person),
         contentDescription = null,
         tint = tint,
-        modifier = Modifier
+        modifier = modifier
             .size(34.dp)
             .clip(CircleShape)
             .background(color = backgroundColor)
