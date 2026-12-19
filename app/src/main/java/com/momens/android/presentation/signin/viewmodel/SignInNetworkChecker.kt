@@ -9,7 +9,6 @@ import javax.inject.Inject
 class SignInNetworkChecker @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    // ACCESS_NETWORK_STATE is supplied by the existing WorkManager/Firebase merged manifests.
     fun hasInternetConnection(): Boolean {
         val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
         val network = connectivityManager.activeNetwork ?: return false
