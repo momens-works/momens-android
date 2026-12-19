@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import timber.log.Timber
@@ -40,7 +41,7 @@ class SignInViewModel @Inject constructor(
         if (_signInState.value.isLoading) return
 
         if (!networkChecker.hasInternetConnection()) {
-            _signInState.value = SignInUiState(feedback = SignInFeedback.NETWORK_FAILED)
+            showSignInFailure(SignInFeedback.NETWORK_FAILED)
             return
         }
 
@@ -59,20 +60,32 @@ class SignInViewModel @Inject constructor(
                     onGoogleSignInInterrupted()
                     throw throwable
                 }
-                _signInState.value = SignInUiState(
-                    feedback = when {
-                        throwable is GoogleSignInCancelledException -> SignInFeedback.CANCELLED
-                        !networkChecker.hasInternetConnection() -> SignInFeedback.NETWORK_FAILED
-                        throwable is IOException -> SignInFeedback.NETWORK_FAILED
-                        else -> SignInFeedback.AUTHENTICATION_FAILED
-                    },
-                )
+                if (throwable is GoogleSignInCancelledException) {
+                    onGoogleSignInInterrupted()
+                    return@fold
+                }
+
+                val feedback = if (throwable is IOException || !networkChecker.hasInternetConnection()) {
+                    SignInFeedback.NETWORK_FAILED
+                } else {
+                    SignInFeedback.AUTHENTICATION_FAILED
+                }
+                showSignInFailure(feedback)
             },
         )
     }
 
     fun onGoogleSignInInterrupted() {
         _signInState.value = SignInUiState()
+    }
+
+    private fun showSignInFailure(feedback: SignInFeedback) {
+        _signInState.value = SignInUiState()
+        viewModelScope.launch {
+            // Google 로그인 창에서 돌아올 때 Route가 다시 수집하기 전에 결과가 올 수 있다.
+            _sideEffect.subscriptionCount.first { it > 0 }
+            _sideEffect.emit(SignInSideEffect.ShowSnackbar(feedback))
+        }
     }
 
     private fun signInWithGoogle(idToken: String) {
@@ -96,15 +109,14 @@ class SignInViewModel @Inject constructor(
                 }
                 .onFailure { throwable ->
                     Timber.e(throwable, "Google 로그인 또는 bootstrap 처리 실패")
-                    _signInState.value = SignInUiState(
-                        feedback = when {
-                            throwable is IOException -> SignInFeedback.NETWORK_FAILED
-                            throwable is HttpException && throwable.code() in listOf(401, 403) ->
-                                SignInFeedback.AUTHENTICATION_FAILED
+                    val feedback = when {
+                        throwable is IOException -> SignInFeedback.NETWORK_FAILED
+                        throwable is HttpException && throwable.code() in listOf(401, 403) ->
+                            SignInFeedback.AUTHENTICATION_FAILED
 
-                            else -> SignInFeedback.SERVICE_FAILED
-                        },
-                    )
+                        else -> SignInFeedback.SERVICE_FAILED
+                    }
+                    showSignInFailure(feedback)
                 }
         }
     }
