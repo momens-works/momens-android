@@ -82,7 +82,6 @@ class SignInViewModel @Inject constructor(
     private fun showSignInFailure(feedback: SignInFeedback) {
         _signInState.value = SignInUiState()
         viewModelScope.launch {
-            // Google 로그인 창에서 돌아올 때 Route가 다시 수집하기 전에 결과가 올 수 있다.
             _sideEffect.subscriptionCount.first { it > 0 }
             _sideEffect.emit(SignInSideEffect.ShowSnackbar(feedback))
         }
