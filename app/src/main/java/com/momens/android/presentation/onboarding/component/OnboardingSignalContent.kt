@@ -17,8 +17,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.R
 import com.momens.android.core.designsystem.component.header.MomensDefaultHeader
 import com.momens.android.core.designsystem.component.tag.MomensSignalTag
+import com.momens.android.core.designsystem.component.textbox.MomensTextBox
 import com.momens.android.core.designsystem.component.type.SignalTagType
 import com.momens.android.core.designsystem.effect.momensUiShadow
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -28,6 +30,7 @@ import com.momens.android.presentation.onboarding.extension.coachmarkTarget
 fun OnboardingSignalContent(
     onSignalTitlePositioned: (Rect) -> Unit,
     onSignalCardPositioned: (Rect) -> Unit,
+    onMinsuSuggestionPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -57,11 +60,13 @@ fun OnboardingSignalContent(
             OnboardingSignalCard(
                 type = SignalTagType.RISK,
                 modifier = Modifier.coachmarkTarget(onSignalCardPositioned),
+                suggestionModifier = Modifier.coachmarkTarget(onMinsuSuggestionPositioned),
             )
 
             repeat(3) { index ->
                 OnboardingSignalCard(
                     type = if (index % 2 == 0) SignalTagType.CHANGE else SignalTagType.QUESTION,
+                    minsuSuggestion = "content",
                 )
             }
         }
@@ -110,6 +115,8 @@ private fun OnboardingSignalTitleSection(
 private fun OnboardingSignalCard(
     type: SignalTagType,
     modifier: Modifier = Modifier,
+    suggestionModifier: Modifier = Modifier,
+    minsuSuggestion: String = "내용이 들어갈 공간입니다",
 ) {
     val shape = RoundedCornerShape(8.dp)
 
@@ -144,6 +151,14 @@ private fun OnboardingSignalCard(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        MomensTextBox(
+            text = minsuSuggestion,
+            iconResId = R.drawable.ic_minsu,
+            modifier = suggestionModifier,
+        )
     }
 }
 
@@ -154,6 +169,7 @@ private fun OnboardingSignalContentPreview() {
         OnboardingSignalContent(
             onSignalTitlePositioned = {},
             onSignalCardPositioned = {},
+            onMinsuSuggestionPositioned = {},
         )
     }
 }

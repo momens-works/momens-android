@@ -93,13 +93,7 @@ class SignInViewModel @Inject constructor(
                 signInRepository.signInWithGoogle(idToken).getOrThrow()
             }
                 .onSuccess {
-                    val hasSeenOnboarding = suspendRunCatching {
-                        onboardingManager.getHasSeenOnboarding()
-                    }.getOrElse { throwable ->
-                        Timber.e(throwable, "온보딩 확인 여부 조회 실패")
-                        false
-                    }
-                    val sideEffect = if (hasSeenOnboarding) {
+                    val sideEffect = if (onboardingManager.getHasSeenOnboarding()) {
                         SignInSideEffect.NavigateToSignal
                     } else {
                         SignInSideEffect.NavigateToOnboarding
