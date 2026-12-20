@@ -7,7 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 class SignInNetworkChecker @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
     fun hasInternetConnection(): Boolean {
         val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
