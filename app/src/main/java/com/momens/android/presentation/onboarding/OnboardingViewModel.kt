@@ -34,11 +34,7 @@ class OnboardingViewModel @Inject constructor(
                 _uiState.update { it.copy(step = OnboardingCoachmarkStep.SIGNAL_CARD) }
             }
 
-            OnboardingCoachmarkStep.SIGNAL_CARD -> {
-                _uiState.update { it.copy(step = OnboardingCoachmarkStep.MINSU_SUGGESTION) }
-            }
-
-            OnboardingCoachmarkStep.MINSU_SUGGESTION -> completeOnboarding()
+            OnboardingCoachmarkStep.SIGNAL_CARD -> completeOnboarding()
         }
     }
 

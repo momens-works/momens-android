@@ -94,8 +94,7 @@ class OnboardingViewModelTest {
 
     private fun advanceToCompletionStep(viewModel: OnboardingViewModel) {
         viewModel.onNextClick()
-        viewModel.onNextClick()
-        assertEquals(OnboardingCoachmarkStep.MINSU_SUGGESTION, viewModel.uiState.value.step)
+        assertEquals(OnboardingCoachmarkStep.SIGNAL_CARD, viewModel.uiState.value.step)
     }
 
     private class FakeSignInRepository : SignInRepository {

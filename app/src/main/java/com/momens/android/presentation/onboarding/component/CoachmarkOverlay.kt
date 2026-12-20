@@ -74,7 +74,7 @@ internal fun BoxScope.CoachmarkOverlay(
 
     HighlightFrame(
         modifier = Modifier.highlightBounds(bounds = highlightBounds),
-        showBorder = step == OnboardingCoachmarkStep.SIGNAL_TITLE,
+        showBorder = true,
     )
 
     when (step) {
@@ -88,7 +88,7 @@ internal fun BoxScope.CoachmarkOverlay(
                     }
                     append("을\n줄 수 있는 변화를 실시간으로 포착하여 알려드려요")
                 },
-                page = "1/3",
+                page = "1/2",
                 buttonText = "다음",
                 targetBounds = bubbleTargetBounds ?: highlightBounds,
                 onNextClick = onNextClick,
@@ -101,20 +101,7 @@ internal fun BoxScope.CoachmarkOverlay(
                 description = buildAnnotatedString {
                     append("각 카드에는 유형(Risk/Decision/Question/Change), 제목,\n영향 범위가 표시돼요. 탭하면 상세내용을 확인할 수 있어요.")
                 },
-                page = "2/3",
-                buttonText = "다음",
-                targetBounds = highlightBounds,
-                onNextClick = onNextClick,
-            )
-        }
-
-        OnboardingCoachmarkStep.MINSU_SUGGESTION -> {
-            CoachBubble(
-                title = "민수의 제안",
-                description = buildAnnotatedString {
-                    append("시그널을 분석하여 민수가 제안하는 최적의 대응 방안과\n관련 액션을 확인할 수 있어요.")
-                },
-                page = "3/3",
+                page = "2/2",
                 buttonText = "완료",
                 targetBounds = highlightBounds,
                 hasCompletionError = hasCompletionError,
@@ -458,7 +445,7 @@ private fun CoachBubblePreview() {
                     }
                     append("을\n줄 수 있는 변화를 실시간으로 포착하여 알려드려요")
                 },
-                page = "1/3",
+                page = "1/2",
                 buttonText = "다음",
                 targetBounds = targetBounds,
                 onNextClick = {},

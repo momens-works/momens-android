@@ -60,21 +60,10 @@ fun OnboardingScreen(
     var signalTitleBounds by remember { mutableStateOf<Rect?>(null) }
     var signalTitleSectionBounds by remember { mutableStateOf<Rect?>(null) }
     var signalCardBounds by remember { mutableStateOf<Rect?>(null) }
-    var minsuSuggestionBounds by remember { mutableStateOf<Rect?>(null) }
     var screenBounds by remember { mutableStateOf<Rect?>(null) }
     val targetBounds = when (uiState.step) {
         OnboardingCoachmarkStep.SIGNAL_TITLE -> signalTitleBounds
         OnboardingCoachmarkStep.SIGNAL_CARD -> signalCardBounds
-        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds?.let { suggestionBounds ->
-            signalCardBounds?.let { cardBounds ->
-                Rect(
-                    left = cardBounds.left,
-                    top = suggestionBounds.top,
-                    right = cardBounds.right,
-                    bottom = suggestionBounds.bottom,
-                )
-            } ?: suggestionBounds
-        }
     }
     val overlayTargetBounds = targetBounds?.let { bounds ->
         screenBounds?.let { screenBounds ->
@@ -106,7 +95,6 @@ fun OnboardingScreen(
             onSignalTitlePositioned = { signalTitleBounds = it },
             onSignalTitleSectionPositioned = { signalTitleSectionBounds = it },
             onSignalCardPositioned = { signalCardBounds = it },
-            onMinsuSuggestionPositioned = { minsuSuggestionBounds = it },
         )
 
         MomensMainTabBar(
@@ -146,8 +134,7 @@ private fun OnboardingScreenPreview() {
                 uiState = uiState.copy(
                     step = when (uiState.step) {
                         OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
-                        OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
-                        OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
+                        OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.SIGNAL_TITLE
                     },
                 )
             },
@@ -157,13 +144,10 @@ private fun OnboardingScreenPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun OnboardingScreenCompletionErrorPreview() {
+private fun OnboardingScreenSignalCardPreview() {
     MomensTheme {
         OnboardingScreen(
-            uiState = OnboardingUiState(
-                step = OnboardingCoachmarkStep.MINSU_SUGGESTION,
-                hasCompletionError = true,
-            ),
+            uiState = OnboardingUiState(step = OnboardingCoachmarkStep.SIGNAL_CARD),
             paddingValues = PaddingValues(),
             onNextClick = {},
         )

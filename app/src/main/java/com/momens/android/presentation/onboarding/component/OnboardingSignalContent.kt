@@ -1,14 +1,17 @@
 package com.momens.android.presentation.onboarding.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,21 +20,21 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.momens.android.R
 import com.momens.android.core.designsystem.component.header.MomensDefaultHeader
+import com.momens.android.core.designsystem.component.button.MomensChipButton
 import com.momens.android.core.designsystem.component.tag.MomensSignalTag
-import com.momens.android.core.designsystem.component.textbox.MomensTextBox
+import com.momens.android.core.designsystem.component.type.MomensChipButtonType
 import com.momens.android.core.designsystem.component.type.SignalTagType
 import com.momens.android.core.designsystem.effect.momensUiShadow
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.onboarding.extension.coachmarkTarget
+import com.momens.android.presentation.signal.component.SignalTab
 
 @Composable
 fun OnboardingSignalContent(
     onSignalTitlePositioned: (Rect) -> Unit,
     onSignalTitleSectionPositioned: (Rect) -> Unit,
     onSignalCardPositioned: (Rect) -> Unit,
-    onMinsuSuggestionPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -51,23 +54,65 @@ fun OnboardingSignalContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MomensTheme.colors.white)
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row {
+                SignalTab(title = "확인 필요", count = 12, isSelected = true, onClick = {})
+                SignalTab(title = "검토 완료", count = 1, isSelected = false, onClick = {})
+            }
+            Text(
+                text = "민수 시급도순",
+                style = MomensTheme.typography.bodyB12,
+                color = MomensTheme.colors.gray600,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+
+        val selectedChip = MomensChipButtonType(
+            containerColor = MomensTheme.colors.primary100,
+            contentColor = MomensTheme.colors.white,
+            textStyle = MomensTheme.typography.bodyB12,
+        )
+        val unselectedChip = MomensChipButtonType(
+            containerColor = MomensTheme.colors.white,
+            contentColor = MomensTheme.colors.gray400,
+            textStyle = MomensTheme.typography.bodyB12,
+        )
+        Row(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf("All", "Risk", "Question", "Change", "Decision").forEach { label ->
+                MomensChipButton(
+                    label = label,
+                    type = if (label == "All") selectedChip else unselectedChip,
+                    onClick = {},
+                )
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OnboardingSignalCard(
                 type = SignalTagType.RISK,
                 modifier = Modifier.coachmarkTarget(onSignalCardPositioned),
-                suggestionModifier = Modifier.coachmarkTarget(onMinsuSuggestionPositioned),
             )
 
             repeat(3) { index ->
                 OnboardingSignalCard(
                     type = if (index % 2 == 0) SignalTagType.CHANGE else SignalTagType.QUESTION,
-                    minsuSuggestion = "content",
                 )
             }
         }
@@ -92,7 +137,7 @@ private fun OnboardingSignalTitleSection(
                 .fillMaxWidth()
                 .coachmarkTarget(onTitlePositioned)
                 .padding(start = 8.dp),
-            style = MomensTheme.typography.titleB24,
+            style = MomensTheme.typography.titleB20,
             color = MomensTheme.colors.black,
         )
 
@@ -111,8 +156,6 @@ private fun OnboardingSignalTitleSection(
 private fun OnboardingSignalCard(
     type: SignalTagType,
     modifier: Modifier = Modifier,
-    suggestionModifier: Modifier = Modifier,
-    minsuSuggestion: String = "내용이 들어갈 공간입니다",
 ) {
     val shape = RoundedCornerShape(8.dp)
 
@@ -148,13 +191,14 @@ private fun OnboardingSignalCard(
             overflow = TextOverflow.Ellipsis,
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        MomensTextBox(
-            text = minsuSuggestion,
-            iconResId = R.drawable.ic_minsu,
-            modifier = suggestionModifier,
+        Text(
+            text = "Slack  ·  Figma  ·  근거 3",
+            style = MomensTheme.typography.captionM10,
+            color = MomensTheme.colors.gray400,
         )
+
     }
 }
 
@@ -166,7 +210,6 @@ private fun OnboardingSignalContentPreview() {
             onSignalTitlePositioned = {},
             onSignalTitleSectionPositioned = {},
             onSignalCardPositioned = {},
-            onMinsuSuggestionPositioned = {},
         )
     }
 }
