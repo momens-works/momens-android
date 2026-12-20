@@ -1,8 +1,10 @@
 package com.momens.android.core.designsystem.component.header
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
+import com.momens.android.core.designsystem.component.profile.MomensProfile
 import com.momens.android.core.designsystem.theme.MomensTheme
 
 @Composable
@@ -29,52 +32,27 @@ fun MomensDefaultHeader(
     backgroundColor: Color = Color.Transparent,
     avatarUrl: String? = null,
 ) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .background(backgroundColor)
             .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             painter = painterResource(id = R.drawable.ic_momens_logo),
             contentDescription = null,
             modifier = Modifier
-                .align(Alignment.CenterStart)
                 .size(width = 100.dp, height = 22.dp),
             tint = Color.Unspecified,
         )
 
-        Box(
+        MomensProfile(
+            imgUrl = avatarUrl,
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .size(30.dp)
-                .background(
-                    shape = CircleShape,
-                    color = MomensTheme.colors.primary50,
-                )
-                .noRippleClickable(onClick = onProfileClick),
-        ) {
-            if (avatarUrl == null) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_person),
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center),
-                    tint = MomensTheme.colors.white,
-                )
-            } else {
-                AsyncImage(
-                    model = avatarUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    placeholder = painterResource(id = R.drawable.ic_person),
-                    error = painterResource(id = R.drawable.ic_person),
-                    fallback = painterResource(id = R.drawable.ic_person),
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(CircleShape),
-                )
-            }
-        }
+                .noRippleClickable(onClick = onProfileClick)
+        )
     }
 }
 
