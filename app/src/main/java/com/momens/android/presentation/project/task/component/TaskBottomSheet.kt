@@ -1,5 +1,6 @@
 package com.momens.android.presentation.project.task.component
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,9 +23,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.bottomsheet.MomensBottomSheet
 import com.momens.android.core.designsystem.component.button.MomensButton
 import com.momens.android.core.designsystem.component.button.MomensCtaButton
@@ -149,6 +153,9 @@ fun TaskBottomSheet(
 
             item {
                 Row(
+                    modifier = Modifier
+                        .selectableGroup()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     priorities.forEach { level ->
@@ -158,7 +165,14 @@ fun TaskBottomSheet(
                         MomensImportantStatus(
                             level = level,
                             tone = tone,
-                            modifier = Modifier.noRippleClickable { selectedPriority = level },
+                            showCheck = isSelected,
+                            modifier = Modifier.selectable(
+                                selected = isSelected,
+                                interactionSource = null,
+                                indication = null,
+                                role = Role.RadioButton,
+                                onClick = { selectedPriority = level },
+                            ),
                         )
                     }
                 }
