@@ -39,7 +39,7 @@ fun TaskFilterBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -49,7 +49,10 @@ fun TaskFilterBar(
                 style = MomensTheme.typography.bodyM12,
             )
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(end = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 filters.forEach { filter ->

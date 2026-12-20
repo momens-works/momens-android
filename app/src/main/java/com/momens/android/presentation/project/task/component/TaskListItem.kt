@@ -37,6 +37,7 @@ fun TaskListItem(
     modifier: Modifier = Modifier,
     assigneeName: String? = null,
     dueDate: LocalDate? = null,
+    isOverdue: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -68,8 +69,10 @@ fun TaskListItem(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    label?.let { TaskListItemLabel(label = it) }
-                    assigneeName?.let { TaskListItemLabel(label = it) }
+                    label?.let {
+                        TaskListItemLabel(label = it)
+                    }
+                    TaskListItemLabel(label = assigneeName ?: "미지정")
                 }
             }
             Icon(
@@ -83,20 +86,18 @@ fun TaskListItem(
         HorizontalDivider(color = MomensTheme.colors.gray100)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            dueDate?.let { date ->
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_calendar),
-                    contentDescription = null,
-                    tint = MomensTheme.colors.gray600,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = "${date.monthValue}/${date.dayOfMonth}",
-                    color = MomensTheme.colors.gray600,
-                    style = MomensTheme.typography.bodyM12,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
+            Icon(
+                painter = painterResource(id = R.drawable.ic_calendar),
+                contentDescription = null,
+                tint = MomensTheme.colors.gray600,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = dueDate?.let { "${it.monthValue}/${it.dayOfMonth}" } ?: "-",
+                color = if (isOverdue && dueDate != null) MomensTheme.colors.pointRed else MomensTheme.colors.gray600,
+                style = MomensTheme.typography.bodyM12,
+                modifier = Modifier.padding(start = 4.dp),
+            )
             Spacer(modifier = Modifier.weight(1f))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -182,6 +183,7 @@ private fun TaskListItemPreview() {
                 onClick = {},
                 assigneeName = "강채원",
                 dueDate = LocalDate.of(2026, 9, 25),
+                isOverdue = true,
             )
         }
     }
@@ -189,7 +191,7 @@ private fun TaskListItemPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun TaskListItemLongTitleWithoutAssigneeOrDueDatePreview() {
+private fun TaskListItemUnassignedWithoutDueDatePreview() {
     MomensTheme {
         Row(
             modifier = Modifier
@@ -198,7 +200,7 @@ private fun TaskListItemLongTitleWithoutAssigneeOrDueDatePreview() {
         ) {
             TaskListItem(
                 text = "123456789012345...",
-                label = "Android",
+                label = null,
                 level = ImportantLevel.HIGH,
                 count = 0,
                 onClick = {},

@@ -156,8 +156,8 @@ private fun TaskScreen(
                     onClearFilters = onClearFilters,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 40.dp),
                 )
             } else {
                 LazyColumn(

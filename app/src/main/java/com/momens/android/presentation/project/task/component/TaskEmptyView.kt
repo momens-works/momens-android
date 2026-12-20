@@ -1,9 +1,9 @@
 package com.momens.android.presentation.project.task.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,16 +24,16 @@ fun TaskEmptyView(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(40.dp),
     ) {
-        Spacer(modifier = Modifier.weight(1f))
         MomensEmptyView(
             text = "조건에 맞는 태스크가 없습니다",
             textColor = MomensTheme.colors.gray400,
         )
-        Spacer(modifier = Modifier.weight(1f))
         MomensCtaButton(
             onClick = onClearFilters,
             type = MomensCtaType.RESET,
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
                 text = "필터 초기화",
@@ -41,11 +41,10 @@ fun TaskEmptyView(
                 style = MomensTheme.typography.bodyB16,
             )
         }
-        Spacer(modifier = Modifier.weight(8f))
     }
 }
 
-@Preview(showBackground = true, widthDp = 375, heightDp = 600)
+@Preview(showBackground = true, widthDp = 360)
 @Composable
 private fun TaskEmptyViewPreview() {
     MomensTheme {
@@ -53,8 +52,7 @@ private fun TaskEmptyViewPreview() {
             onClearFilters = {},
             modifier = Modifier
                 .background(MomensTheme.colors.uiBg)
-                .height(600.dp)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 20.dp),
         )
     }
 }

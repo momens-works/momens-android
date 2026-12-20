@@ -17,9 +17,9 @@ import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.task.model.TaskItemData
-import com.momens.android.presentation.project.task.extension.withAdditionalCount
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import java.time.LocalDate
 
 @Composable
 fun TaskStatusBox(
@@ -44,11 +44,12 @@ fun TaskStatusBox(
             tasks.forEach { task ->
                 TaskListItem(
                     text = task.title,
-                    label = task.roles.firstOrNull()?.text?.withAdditionalCount(task.roles.size) ?: task.role?.text,
+                    label = task.roleLabel,
                     level = task.priority,
                     count = task.materialCount,
                     assigneeName = task.assignee?.name,
                     dueDate = task.dueDate,
+                    isOverdue = task.isOverdue(LocalDate.now()),
                     onClick = { onTaskClick(task) },
                 )
             }
@@ -60,7 +61,6 @@ fun TaskStatusBox(
 @Composable
 private fun TaskStatusBoxPreview() {
     MomensTheme {
-
         val dummyTasks = persistentListOf(
             TaskItemData(
                 id = "3fa85f64-5717-4562-b3fc-2c963f66afa6",
