@@ -1,5 +1,6 @@
 package com.momens.android.presentation.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import com.momens.android.data.signin.repository.SignInRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +36,7 @@ class OnboardingViewModelTest {
     @Test
     fun `completion event is delivered after collector returns`() = runTest {
         val repository = FakeSignInRepository()
-        val viewModel = OnboardingViewModel(repository)
+        val viewModel = OnboardingViewModel(repository, SavedStateHandle())
         advanceToCompletionStep(viewModel)
 
         viewModel.onNextClick()
@@ -52,7 +53,7 @@ class OnboardingViewModelTest {
     @Test
     fun `failed completion can be retried`() = runTest {
         val repository = FakeSignInRepository()
-        val viewModel = OnboardingViewModel(repository)
+        val viewModel = OnboardingViewModel(repository, SavedStateHandle())
         advanceToCompletionStep(viewModel)
 
         viewModel.onNextClick()
@@ -78,7 +79,7 @@ class OnboardingViewModelTest {
     @Test
     fun `repeated clicks while completing make one request`() = runTest {
         val repository = FakeSignInRepository()
-        val viewModel = OnboardingViewModel(repository)
+        val viewModel = OnboardingViewModel(repository, SavedStateHandle())
         advanceToCompletionStep(viewModel)
 
         viewModel.onNextClick()
@@ -95,6 +96,17 @@ class OnboardingViewModelTest {
     private fun advanceToCompletionStep(viewModel: OnboardingViewModel) {
         viewModel.onNextClick()
         assertEquals(OnboardingCoachmarkStep.SIGNAL_CARD, viewModel.uiState.value.step)
+    }
+
+    @Test
+    fun `coachmark step is restored from saved state`() = runTest {
+        val savedStateHandle = SavedStateHandle()
+        val repository = FakeSignInRepository()
+        OnboardingViewModel(repository, savedStateHandle).onNextClick()
+
+        val restoredViewModel = OnboardingViewModel(repository, savedStateHandle)
+
+        assertEquals(OnboardingCoachmarkStep.SIGNAL_CARD, restoredViewModel.uiState.value.step)
     }
 
     private class FakeSignInRepository : SignInRepository {
