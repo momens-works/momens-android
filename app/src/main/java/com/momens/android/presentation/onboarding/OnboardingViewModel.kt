@@ -25,12 +25,11 @@ class OnboardingViewModel @Inject constructor(
     fun onNextClick() {
         when (step.value) {
             OnboardingCoachmarkStep.SIGNAL_TITLE -> savedStateHandle[STEP_KEY] = OnboardingCoachmarkStep.SIGNAL_CARD
-            OnboardingCoachmarkStep.SIGNAL_CARD -> savedStateHandle[STEP_KEY] = OnboardingCoachmarkStep.MINSU_SUGGESTION
-            OnboardingCoachmarkStep.MINSU_SUGGESTION -> completeOnboarding()
+            OnboardingCoachmarkStep.SIGNAL_CARD -> completeOnboarding()
         }
     }
 
-    fun completeOnboarding() {
+    private fun completeOnboarding() {
         viewModelScope.launch {
             onboardingManager.saveHasSeenOnboarding(hasSeen = true)
             _sideEffect.emit(OnboardingSideEffect.NavigateToSignal)

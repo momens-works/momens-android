@@ -59,12 +59,10 @@ fun OnboardingScreen(
 ) {
     var signalTitleBounds by remember { mutableStateOf<Rect?>(null) }
     var signalCardBounds by remember { mutableStateOf<Rect?>(null) }
-    var minsuSuggestionBounds by remember { mutableStateOf<Rect?>(null) }
     var screenBounds by remember { mutableStateOf<Rect?>(null) }
     val targetBounds = when (step) {
         OnboardingCoachmarkStep.SIGNAL_TITLE -> signalTitleBounds
         OnboardingCoachmarkStep.SIGNAL_CARD -> signalCardBounds
-        OnboardingCoachmarkStep.MINSU_SUGGESTION -> minsuSuggestionBounds
     }
     val overlayTargetBounds = targetBounds?.let { bounds ->
         screenBounds?.let { screenBounds ->
@@ -87,7 +85,6 @@ fun OnboardingScreen(
         OnboardingSignalContent(
             onSignalTitlePositioned = { signalTitleBounds = it },
             onSignalCardPositioned = { signalCardBounds = it },
-            onMinsuSuggestionPositioned = { minsuSuggestionBounds = it },
         )
 
         MomensMainTabBar(
@@ -124,8 +121,7 @@ private fun OnboardingScreenPreview() {
             onNextClick = {
                 step = when (step) {
                     OnboardingCoachmarkStep.SIGNAL_TITLE -> OnboardingCoachmarkStep.SIGNAL_CARD
-                    OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.MINSU_SUGGESTION
-                    OnboardingCoachmarkStep.MINSU_SUGGESTION -> OnboardingCoachmarkStep.SIGNAL_TITLE
+                    OnboardingCoachmarkStep.SIGNAL_CARD -> OnboardingCoachmarkStep.SIGNAL_TITLE
                 }
             },
         )
