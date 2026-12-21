@@ -1,6 +1,5 @@
 package com.momens.android.presentation.signal.component.filter
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -28,9 +27,7 @@ fun SignalFilterHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MomensTheme.colors.uiBg),
+        modifier = modifier.fillMaxWidth(),
     ) {
         SignalTabBar(
             selectedTab = selectedTab,
