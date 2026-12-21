@@ -13,23 +13,10 @@ import java.time.LocalDate
 
 class TaskItemDataTest {
     @Test
-    fun `title longer than 15 characters ends with ellipsis`() {
+    fun `task title is preserved for layout based ellipsis`() {
         val task = TaskItem(
             id = "task-id",
             title = "1234567890123456",
-            roles = emptyList(),
-            priority = "low",
-            materialCount = 0,
-        )
-
-        assertEquals("123456789012345...", task.toUiModel().title)
-    }
-
-    @Test
-    fun `title of 15 characters stays unchanged`() {
-        val task = TaskItem(
-            id = "task-id",
-            title = "123456789012345",
             roles = emptyList(),
             priority = "low",
             materialCount = 0,

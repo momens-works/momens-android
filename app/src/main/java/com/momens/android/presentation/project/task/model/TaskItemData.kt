@@ -29,11 +29,9 @@ data class TaskItemData(
     fun isOverdue(today: LocalDate): Boolean = dueDate?.isBefore(today) == true
 }
 
-private const val TITLE_MAX_LENGTH = 15
-
 fun TaskItem.toUiModel(): TaskItemData = TaskItemData(
     id = id,
-    title = if (title.length > TITLE_MAX_LENGTH) "${title.take(TITLE_MAX_LENGTH)}..." else title,
+    title = title,
     role = roles.firstOrNull()?.toButtonType(),
     priority = priority.toImportantLevel(),
     materialCount = materialCount,
