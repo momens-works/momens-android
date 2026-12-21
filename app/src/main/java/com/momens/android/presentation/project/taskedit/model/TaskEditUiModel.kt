@@ -17,7 +17,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Immutable
-data class Task(
+data class TaskEditUiModel(
     val taskId: String,
     val titleState: String,
     val status: MomensStatusEditType,
@@ -33,7 +33,7 @@ data class Task(
     val checklistCompletedCount: Int get() = checklist.count { it.completed }
 
     companion object {
-        val Fake = Task(
+        val Fake = TaskEditUiModel(
             taskId = "1",
             titleState = "로그인 화면 구현",
             status = MomensStatusEditType.TODO,
@@ -51,7 +51,7 @@ data class Task(
     }
 }
 
-fun TaskDetailModel.toEditTask(): Task = Task(
+fun TaskDetailModel.toEditTask(): TaskEditUiModel = TaskEditUiModel(
     taskId = id,
     titleState = title,
     status = status,
@@ -71,7 +71,11 @@ fun TaskDetailModel.toEditTask(): Task = Task(
     originalRoles = roles,
 )
 
-fun Task.toTaskEditModel(): TaskEditModel = TaskEditModel(
+fun TaskEditUiModel.hasChangesFrom(original: TaskEditUiModel): Boolean =
+    originalRoles.toSet() != original.originalRoles.toSet() ||
+        toTaskEditModel().copy(roles = emptyList()) != original.toTaskEditModel().copy(roles = emptyList())
+
+fun TaskEditUiModel.toTaskEditModel(): TaskEditModel = TaskEditModel(
     title = titleState,
     roles = originalRoles.map { it.name.lowercase() },
     assigneeId = assignee?.id,

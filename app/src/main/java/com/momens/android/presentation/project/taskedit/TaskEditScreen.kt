@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import com.momens.android.presentation.project.taskedit.component.duedate.TaskEd
 import com.momens.android.presentation.project.taskedit.component.rememberDragDropState
 import com.momens.android.presentation.project.taskedit.component.status.TaskEditStatusBottomSheet
 import com.momens.android.presentation.project.taskedit.component.taskEditChecklistItems
+import com.momens.android.presentation.project.taskedit.model.hasChangesFrom
 import com.momens.android.presentation.project.taskedit.state.TaskEditSideEffect
 import com.momens.android.presentation.project.taskedit.state.TaskEditState
 import com.momens.android.presentation.project.taskedit.viewmodel.TaskEditViewModel
@@ -130,6 +132,15 @@ private fun TaskEditScreen(
     val titleState = remember { TextFieldState(task.titleState) }
     val purposeState = remember { TextFieldState(task.purposeState) }
 
+    val hasChanges by remember(task, state.originalTask) {
+        derivedStateOf {
+            task.copy(
+                titleState = titleState.text.toString(),
+                purposeState = purposeState.text.toString(),
+            ).hasChangesFrom(state.originalTask)
+        }
+    }
+
     val listState = rememberLazyListState()
     val dragDropState = rememberDragDropState(
         lazyListState = listState,
@@ -176,7 +187,7 @@ private fun TaskEditScreen(
         MomensHeader(
             text = state.pageTitle,
             isSaveVisible = true,
-            isSaveEnabled = !state.isSaving,
+            isSaveEnabled = hasChanges && !state.isSaving,
             onSaveClick = { onSaveClick(titleState.text.toString(), purposeState.text.toString()) },
             onBackClick = onBackClick,
         )

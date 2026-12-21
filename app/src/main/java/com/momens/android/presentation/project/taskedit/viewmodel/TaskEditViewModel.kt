@@ -91,6 +91,19 @@ class TaskEditViewModel @Inject constructor(
     }
 
     fun changeRole(role: TaskRole) {
+        val currentRoles = _state.value.successData?.task?.originalRoles ?: return
+
+        if (currentRoles.singleOrNull() == role) {
+            viewModelScope.launch {
+                _sideEffect.emit(
+                    TaskEditSideEffect.ShowSnackBar(
+                        message = "역할은 1개 이상 선택해야 합니다.",
+                    ),
+                )
+            }
+            return
+        }
+
         _state.updateSuccess { taskEditState ->
             val roles = taskEditState.task.originalRoles
             val newRoles = if (role in roles) {
@@ -103,6 +116,19 @@ class TaskEditViewModel @Inject constructor(
     }
 
     fun changePriority(priority: ImportantLevel) {
+        val currentPriority = _state.value.successData?.task?.priority ?: return
+
+        if (currentPriority == priority) {
+            viewModelScope.launch {
+                _sideEffect.emit(
+                    TaskEditSideEffect.ShowSnackBar(
+                        message = "우선순위는 1개를 선택해야 합니다.",
+                    ),
+                )
+            }
+            return
+        }
+
         _state.updateSuccess { taskEditState ->
             taskEditState.copy(task = taskEditState.task.copy(priority = priority))
         }

@@ -69,7 +69,7 @@ fun MomensHeader(
             Text(
                 text = "완료",
                 style = MomensTheme.typography.bodyB14,
-                color = MomensTheme.colors.gray900,
+                color = if (isSaveEnabled) MomensTheme.colors.primary100 else MomensTheme.colors.gray400,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .noRippleClickable(
@@ -103,6 +103,14 @@ private fun MomensHeaderPreview() {
                 text = "우우와와우와우와와 타쿠타쿠 챠오",
                 onBackClick = {},
                 isSaveVisible = true,
+                onSaveClick = {}
+            )
+
+            MomensHeader(
+                text = "완료 버튼 비활성화",
+                onBackClick = {},
+                isSaveVisible = true,
+                isSaveEnabled = false,
                 onSaveClick = {}
             )
         }
