@@ -55,8 +55,6 @@ import com.momens.android.presentation.project.taskedit.state.TaskEditState
 import com.momens.android.presentation.project.taskedit.viewmodel.TaskEditViewModel
 import java.time.LocalDate
 
-// 체크리스트 앞에 오는 LazyColumn item 개수(Spacer 4개 + Title/Option/Purpose 섹션 + 체크리스트 헤더).
-// DragDropState가 LazyListState의 전역 index로 동작하므로, 로컬 체크리스트 index와의 변환에 사용된다.
 private const val CHECKLIST_INDEX_OFFSET = 8
 
 @Composable
@@ -116,7 +114,7 @@ private fun TaskEditScreen(
     onPriorityChange: (ImportantLevel) -> Unit,
     onAssigneeChange: (Assignee?) -> Unit,
     onAssigneeSearchClick: (String) -> Unit,
-    onDueDateChange: (LocalDate) -> Unit,
+    onDueDateChange: (LocalDate?) -> Unit,
     onChecklistAddClick: () -> Unit,
     onCheckedChange: (String, Boolean) -> Unit,
     onChecklistTitleChange: (String, String) -> Unit,

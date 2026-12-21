@@ -99,7 +99,6 @@ fun TaskEditCompletionRuleBox(
             )
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val latestIndex by rememberUpdatedState(index)
 
@@ -186,7 +185,8 @@ fun TaskEditCompletionRuleBox(
                 .size(14.dp)
                 .noRippleClickable(
                     onClick = { onClearClick(rule.localId) },
-                ),
+                )
+                .padding(start = 12.dp),
         )
     }
 }

@@ -121,7 +121,7 @@ class TaskEditViewModel @Inject constructor(
             viewModelScope.launch {
                 _sideEffect.emit(
                     TaskEditSideEffect.ShowSnackBar(
-                        message = "우선순위는 1개를 선택해야 합니다.",
+                        message = "우선순위는 1개 이상 선택해야 합니다.",
                     ),
                 )
             }
@@ -139,7 +139,7 @@ class TaskEditViewModel @Inject constructor(
         }
     }
 
-    fun changeDueDate(dueDate: LocalDate) {
+    fun changeDueDate(dueDate: LocalDate?) {
         _state.updateSuccess { taskEditState ->
             taskEditState.copy(task = taskEditState.task.copy(dueDate = dueDate))
         }

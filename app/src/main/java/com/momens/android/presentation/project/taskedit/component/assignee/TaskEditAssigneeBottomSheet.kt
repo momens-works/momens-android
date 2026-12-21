@@ -50,7 +50,8 @@ fun TaskEditAssigneeBottomSheet(
 
         Column(
             modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp)
+                .padding(top = 16.dp),
         ) {
             Text(
                 text = "담당자 수정",
@@ -85,12 +86,12 @@ fun TaskEditAssigneeBottomSheet(
                     onAssigneeClick = { selectedAssignee = it },
                     modifier = Modifier.weight(weight = 1f, fill = false),
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Row(
-                modifier = Modifier.stayBehindIme(),
+                modifier = Modifier
+                    .stayBehindIme()
+                    .padding(bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MomensCtaButton(

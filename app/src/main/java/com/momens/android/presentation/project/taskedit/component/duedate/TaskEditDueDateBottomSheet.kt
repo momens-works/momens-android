@@ -16,7 +16,7 @@ import java.time.LocalDate
 @Composable
 fun TaskEditDueDateBottomSheet(
     originalDate: LocalDate?,
-    onDueDateChange: (LocalDate) -> Unit,
+    onDueDateChange: (LocalDate?) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
