@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.R
+import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.header.MomensHeader
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.switch.MomensSwitch
@@ -144,12 +145,9 @@ private fun MyPageScreen(
                         },
                     )
 
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        thickness = 1.dp,
-                        color = MomensTheme.colors.gray100,
+                    MomensDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        height = 1.dp,
                     )
 
                     MyPageItem(
