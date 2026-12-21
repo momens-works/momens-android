@@ -89,6 +89,8 @@ private fun SignalCardMeta(
     timeLabel: String?,
     modifier: Modifier = Modifier,
 ) {
+    val metaStyle = MomensTheme.typography.captionM10
+    val metaColor = MomensTheme.colors.gray300
     val metaItems = sources + listOfNotNull(evidenceCount?.let { "근거 $it" })
 
     Row(
@@ -102,28 +104,29 @@ private fun SignalCardMeta(
         ) {
             metaItems.forEachIndexed { index, item ->
                 if (index > 0) {
-                    SignalCardMetaText(text = "·")
+                    Text(
+                        text = "·",
+                        style = metaStyle,
+                        color = metaColor,
+                    )
                 }
 
-                SignalCardMetaText(text = item)
+                Text(
+                    text = item,
+                    style = metaStyle,
+                    color = metaColor,
+                )
             }
         }
 
-        timeLabel?.let { SignalCardMetaText(text = it) }
+        timeLabel?.let {
+            Text(
+                text = it,
+                style = metaStyle,
+                color = metaColor,
+            )
+        }
     }
-}
-
-@Composable
-private fun SignalCardMetaText(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MomensTheme.typography.captionM10,
-        color = MomensTheme.colors.gray300,
-    )
 }
 
 @Preview(showBackground = true)
