@@ -2,6 +2,7 @@ package com.momens.android.presentation.signal.component.filter
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -50,15 +51,12 @@ fun SignalTabBar(
                 )
             }
 
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                SignalSortButton(
-                    sortType = sortType,
-                    onClick = onSortClick,
-                )
-            }
+            Spacer(modifier = Modifier.weight(1f))
+
+            SignalSortButton(
+                sortType = sortType,
+                onClick = onSortClick,
+            )
         }
     }
 }
