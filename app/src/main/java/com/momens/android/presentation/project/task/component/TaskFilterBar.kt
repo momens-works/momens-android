@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
 import com.momens.android.core.designsystem.component.calendar.CalendarSelection
+import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.Assignee
@@ -60,7 +60,7 @@ fun TaskFilterBar(
                 }
             }
         }
-        HorizontalDivider(color = MomensTheme.colors.gray200)
+        MomensDivider(height = 1.dp, color = MomensTheme.colors.gray200)
     }
 }
 

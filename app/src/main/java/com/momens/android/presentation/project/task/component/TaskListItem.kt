@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,9 +21,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
+import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.effect.momensUiShadow
 import com.momens.android.core.designsystem.theme.MomensTheme
+import com.momens.android.presentation.project.task.extension.toFilterText
 import java.time.LocalDate
 
 @Composable
@@ -83,7 +84,7 @@ fun TaskListItem(
             )
         }
 
-        HorizontalDivider(color = MomensTheme.colors.gray100)
+        MomensDivider(height = 1.dp)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -93,7 +94,7 @@ fun TaskListItem(
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                text = dueDate?.let { "${it.monthValue}/${it.dayOfMonth}" } ?: "-",
+                text = dueDate?.toFilterText() ?: "-",
                 color = if (isOverdue && dueDate != null) MomensTheme.colors.pointRed else MomensTheme.colors.gray600,
                 style = MomensTheme.typography.bodyM12,
                 modifier = Modifier.padding(start = 4.dp),
