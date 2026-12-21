@@ -11,8 +11,8 @@ private val briefFilterOrder = listOf(
     SignalFilterType.ALL,
     SignalFilterType.RISK,
     SignalFilterType.CHANGE,
-    SignalFilterType.DECISION,
     SignalFilterType.QUESTION,
+    SignalFilterType.DECISION,
 )
 
 @Immutable
