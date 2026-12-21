@@ -27,4 +27,8 @@ class SignInRemoteDataSourceImpl @Inject constructor(
     override suspend fun getMobileBootstrap(): MobileBootstrapResponse {
         return signInService.getMobileBootstrap()
     }
+
+    override suspend fun completeOnboarding() {
+        signInService.completeOnboarding()
+    }
 }

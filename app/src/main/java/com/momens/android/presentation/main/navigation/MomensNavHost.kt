@@ -89,6 +89,7 @@ fun MomensNavHost(
         splashNavGraph(
             paddingValues = paddingValues,
             navigateToSignal = appState::navigateToSignal,
+            navigateToOnboarding = appState::navigateToOnboarding,
             navigateToSignIn = appState::navigateToSignIn,
         )
     }
