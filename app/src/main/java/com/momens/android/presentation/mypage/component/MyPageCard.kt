@@ -20,7 +20,7 @@ fun MyPageCard(
             .fillMaxWidth()
             .background(
                 color = MomensTheme.colors.white,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ),
     ) { content() }
 }
