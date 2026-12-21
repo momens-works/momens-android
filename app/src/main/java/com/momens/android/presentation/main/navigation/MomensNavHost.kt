@@ -26,7 +26,6 @@ fun MomensNavHost(
     modifier: Modifier = Modifier,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
-    onProfileClick: () -> Unit = {},
 ) {
     NavHost(
         enterTransition = { EnterTransition.None },
@@ -54,7 +53,7 @@ fun MomensNavHost(
         taskNavGraph(
             paddingValues = paddingValues,
             navigateToTaskDetail = appState::navigateToTaskDetail,
-            onProfileClick = onProfileClick,
+            navigateToMyPage = { appState.navigateToMyPage() },
         )
         taskEditNavGraph(
             paddingValues = paddingValues,
