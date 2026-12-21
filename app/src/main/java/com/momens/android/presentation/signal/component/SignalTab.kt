@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.theme.MomensTheme
+import com.momens.android.presentation.signal.model.SignalTabStatus
 import com.momens.android.presentation.signal.model.SignalTabType
 
 @Composable
@@ -64,13 +65,13 @@ private fun SignalTabPreview() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SignalTab(
-                title = "확인 필요",
+                title = SignalTabStatus.NEEDS_REVIEW.title,
                 count = 12,
                 isSelected = true,
                 onClick = {},
             )
             SignalTab(
-                title = "검토 필요",
+                title = SignalTabStatus.REVIEWED.title,
                 count = 1,
                 isSelected = false,
                 onClick = {},
