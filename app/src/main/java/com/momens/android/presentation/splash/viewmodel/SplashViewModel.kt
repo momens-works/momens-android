@@ -30,7 +30,9 @@ class SplashViewModel @Inject constructor(
             delay(SPLASH_DELAY_MILLIS.milliseconds)
 
             val sideEffect = signInRepository.refreshSession().fold(
-                onSuccess = { SplashSideEffect.NavigateToSignal },
+                onSuccess = { onboardingCompleted ->
+                    if (onboardingCompleted) SplashSideEffect.NavigateToSignal else SplashSideEffect.NavigateToOnboarding
+                },
                 onFailure = { SplashSideEffect.NavigateToSignIn },
             )
 

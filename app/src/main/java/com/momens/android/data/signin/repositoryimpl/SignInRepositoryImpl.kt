@@ -40,7 +40,7 @@ class SignInRepositoryImpl @Inject constructor(
         )
 
         val onboardingCompleted = runCatching {
-            syncProjectContext()
+            syncProjectContext(saveProjectContext = projectManager.currentProjectContext.projectId == null)
         }.onFailure {
             tokenManager.clearTokens()
             projectManager.clearProjectContext()
@@ -53,7 +53,7 @@ class SignInRepositoryImpl @Inject constructor(
         onboardingCompleted
     }
 
-    override suspend fun refreshSession(): Result<Unit> {
+    override suspend fun refreshSession(): Result<Boolean> {
         val refreshToken = tokenManager.getRefreshToken()
 
         if (refreshToken.isNullOrBlank()) {
@@ -70,13 +70,11 @@ class SignInRepositoryImpl @Inject constructor(
                 accessToken = response.accessToken,
                 refreshToken = response.refreshToken,
             )
+
+            syncProjectContext()
         }
 
         if (result.isSuccess) {
-            if (projectManager.currentProjectContext.projectId == null) {
-                runCatching { syncProjectContext() }
-            }
-
             pushDeviceRepository.registerCurrentDevice()
                 .onFailure { Timber.tag(TAG).w(it, "푸시 기기 등록 실패 (세션 갱신)") }
         }
@@ -89,14 +87,16 @@ class SignInRepositoryImpl @Inject constructor(
         return result
     }
 
-    private suspend fun syncProjectContext(): Boolean {
+    private suspend fun syncProjectContext(saveProjectContext: Boolean = true): Boolean {
         val bootstrapResponse = signInRemoteDataSource.getMobileBootstrap()
-        projectManager.saveProjectContext(
-            projectContext = ProjectContextModel(
-                projectId = bootstrapResponse.defaultProjectId,
-                avatarUrl = bootstrapResponse.me.avatarUrl,
-            ),
-        )
+        if (saveProjectContext) {
+            projectManager.saveProjectContext(
+                projectContext = ProjectContextModel(
+                    projectId = bootstrapResponse.defaultProjectId,
+                    avatarUrl = bootstrapResponse.me.avatarUrl,
+                ),
+            )
+        }
         return bootstrapResponse.onboardingCompleted
     }
 

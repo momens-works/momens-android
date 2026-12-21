@@ -5,7 +5,7 @@ interface SignInRepository {
         idToken: String,
     ): Result<Boolean>
 
-    suspend fun refreshSession(): Result<Unit>
+    suspend fun refreshSession(): Result<Boolean>
 
     suspend fun signOut(): Result<Unit>
 

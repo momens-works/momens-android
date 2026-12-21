@@ -120,7 +120,7 @@ class OnboardingViewModelTest {
 
         override suspend fun signInWithGoogle(idToken: String): Result<Boolean> = error("Unused in test")
 
-        override suspend fun refreshSession(): Result<Unit> = error("Unused in test")
+        override suspend fun refreshSession(): Result<Boolean> = error("Unused in test")
 
         override suspend fun signOut(): Result<Unit> = error("Unused in test")
     }
