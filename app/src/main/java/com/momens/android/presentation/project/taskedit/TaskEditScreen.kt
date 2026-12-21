@@ -187,7 +187,7 @@ private fun TaskEditScreen(
         MomensHeader(
             text = state.pageTitle,
             isSaveVisible = true,
-            isSaveEnabled = hasChanges && !state.isSaving,
+            isSaveEnabled = hasChanges && task.originalRoles.isNotEmpty() && !state.isSaving,
             onSaveClick = { onSaveClick(titleState.text.toString(), purposeState.text.toString()) },
             onBackClick = onBackClick,
         )

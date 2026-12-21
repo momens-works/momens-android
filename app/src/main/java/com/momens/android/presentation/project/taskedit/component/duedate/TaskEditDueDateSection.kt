@@ -24,11 +24,11 @@ import java.time.YearMonth
 
 @Composable
 fun TaskEditDueDateSection(
-    originalDate: LocalDate,
+    originalDate: LocalDate?,
     onDueDateChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var yearMonth by remember(originalDate) { mutableStateOf(YearMonth.from(originalDate)) }
+    var yearMonth by remember(originalDate) { mutableStateOf(YearMonth.from(originalDate ?: LocalDate.now())) }
     var selection by remember { mutableStateOf<CalendarSelection>(CalendarSelection.None) }
     val selectedDate = (selection as? CalendarSelection.Single)?.date
 

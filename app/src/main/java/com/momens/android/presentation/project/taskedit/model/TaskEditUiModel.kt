@@ -24,7 +24,7 @@ data class TaskEditUiModel(
     val role: TaskRole?,
     val assignee: Assignee?,
     val priority: ImportantLevel,
-    val dueDate: LocalDate,
+    val dueDate: LocalDate?,
     val purposeState: String,
     val checklist: PersistentList<ChecklistItemState>,
     val originalRoles: ImmutableList<TaskRole> = listOfNotNull(role).toImmutableList(),
@@ -51,14 +51,14 @@ data class TaskEditUiModel(
     }
 }
 
-fun TaskDetailModel.toEditTask(): TaskEditUiModel = TaskEditUiModel(
+fun TaskDetailModel.toEditTask(dueDate: LocalDate?): TaskEditUiModel = TaskEditUiModel(
     taskId = id,
     titleState = title,
     status = status,
     role = role,
     assignee = assignee?.let { Assignee(id = it.id, name = it.name, url = it.avatarUrl) },
     priority = priority,
-    dueDate = LocalDate.of(2026, 12, 10), // 더미데이터 (수정예정)
+    dueDate = dueDate,
     purposeState = purpose ?: "",
     checklist = checklist.items.map {
         ChecklistItemState(
@@ -80,6 +80,7 @@ fun TaskEditUiModel.toTaskEditModel(): TaskEditModel = TaskEditModel(
     roles = originalRoles.map { it.name.lowercase() },
     assigneeId = assignee?.id,
     priority = priority.label,
+    dueDate = dueDate?.toString(),
     status = status.key,
     purpose = purposeState,
     checklistItems = checklist

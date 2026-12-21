@@ -46,7 +46,7 @@ fun TaskEditOptionSection(
     selectedRoles: ImmutableList<TaskRole>,
     selectedPriority: ImportantLevel,
     assigneeName: String?,
-    dueDate: LocalDate,
+    dueDate: LocalDate?,
     onRoleSelect: (TaskRole) -> Unit,
     onPrioritySelect: (ImportantLevel) -> Unit,
     onAssigneeClick: () -> Unit,
@@ -165,7 +165,7 @@ fun TaskEditOptionSection(
                 .fillMaxWidth()
         ) {
             Text(
-                text = dueDate.toMonthDay(),
+                text = dueDate?.toMonthDay() ?: "미지정",
                 style = MomensTheme.typography.bodyM14,
                 color = MomensTheme.colors.gray300,
                 modifier = Modifier

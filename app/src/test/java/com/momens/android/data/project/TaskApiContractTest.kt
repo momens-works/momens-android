@@ -5,6 +5,7 @@ import com.momens.android.data.project.task.model.toDto
 import com.momens.android.data.project.task.remote.dto.response.TaskBoardResponse
 import com.momens.android.data.project.task.remote.dto.response.TaskCreateResponse
 import com.momens.android.data.project.taskdetail.remote.dto.response.TaskDetailResponse
+import com.momens.android.data.project.taskedit.model.ChecklistItemsModel
 import com.momens.android.data.project.taskedit.model.TaskEditModel
 import com.momens.android.data.project.taskedit.model.toRequest
 import com.momens.android.presentation.project.model.TaskRole
@@ -13,6 +14,7 @@ import com.momens.android.presentation.project.taskedit.model.toEditTask
 import com.momens.android.presentation.project.taskedit.model.toTaskEditModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -20,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 import com.momens.android.data.project.task.model.toModel as toTaskModel
 import com.momens.android.data.project.taskdetail.model.toModel as toDetailModel
 import com.momens.android.presentation.project.task.model.toUiModel as toTaskUiModel
@@ -82,7 +85,7 @@ class TaskApiContractTest {
         )
             .toDetailModel()
             .toDetailUiModel()
-        val editTask = detail.toEditTask()
+        val editTask = detail.toEditTask(dueDate = null)
 
         assertEquals(listOf(TaskRole.PM, TaskRole.DESIGN, TaskRole.BACKEND, TaskRole.FRONTEND), editTask.originalRoles)
         assertEquals(
@@ -102,7 +105,7 @@ class TaskApiContractTest {
         val editTask = Json.decodeFromString<TaskDetailResponse>(detailJson("[]"))
             .toDetailModel()
             .toDetailUiModel()
-            .toEditTask()
+            .toEditTask(dueDate = null)
 
         assertTrue(editTask.originalRoles.isEmpty())
         assertTrue(editTask.toTaskEditModel().roles.isEmpty())
@@ -132,6 +135,35 @@ class TaskApiContractTest {
         )
     }
 
+    @Test
+    fun dueDateFromServerIsWrittenBackToTheEditRequest() {
+        val response = Json.decodeFromString<TaskDetailResponse>(detailJson("""["pm"]"""))
+            .copy(dueDate = "2026-09-25")
+        val detail = response.toDetailModel()
+        val editTask = detail.toDetailUiModel().toEditTask(dueDate = detail.dueDate)
+
+        assertEquals(LocalDate.of(2026, 9, 25), editTask.dueDate)
+        assertEquals("2026-09-25", editTask.toTaskEditModel().toRequest().dueDate)
+    }
+
+    @Test
+    fun editRequestOmitsNewChecklistItemIdAndKeepsNullDueDate() {
+        val request = editModel(listOf("pm"))
+            .copy(
+                checklistItems = listOf(
+                    ChecklistItemsModel(id = null, title = "새 항목", completed = false),
+                    ChecklistItemsModel(id = "1", title = "기존 항목", completed = true),
+                ),
+            )
+            .toRequest()
+        val json = Json.parseToJsonElement(Json.encodeToString(request)).jsonObject
+        val items = json.getValue("checklist_items").jsonArray.map { it.jsonObject }
+
+        assertEquals(JsonNull, json.getValue("due_date"))
+        assertFalse(items.first().containsKey("id"))
+        assertEquals("1", items.last().getValue("id").jsonPrimitive.content)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun createRejectsEmptyRoles() {
         TaskCreateModel("태스크", emptyList(), "low").toDto()
@@ -157,6 +189,7 @@ class TaskApiContractTest {
         roles = roles,
         assigneeId = null,
         priority = "low",
+        dueDate = null,
         status = "todo",
         purpose = "목적",
         checklistItems = emptyList(),

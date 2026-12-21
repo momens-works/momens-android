@@ -53,8 +53,7 @@ class TaskEditViewModel @Inject constructor(
     private val taskId: String = savedStateHandle.toRoute<TaskEdit>().taskId
     private val cachedTask = taskDetailRepository.cachedTaskDetail.value
         ?.takeIf { it.id == taskId }
-        ?.toUiModel()
-        ?.toEditTask()
+        ?.let { it.toUiModel().toEditTask(dueDate = it.dueDate) }
 
     private val _state = MutableStateFlow<UiState<TaskEditState>>(
         if (cachedTask != null) {
@@ -78,7 +77,7 @@ class TaskEditViewModel @Inject constructor(
                 .onSuccess { detail ->
                     _state.value = UiState.Success(
                         TaskEditState(
-                            task = detail.toUiModel().toEditTask(),
+                            task = detail.toUiModel().toEditTask(dueDate = detail.dueDate),
                             assignees = persistentListOf(),
                         ),
                     )

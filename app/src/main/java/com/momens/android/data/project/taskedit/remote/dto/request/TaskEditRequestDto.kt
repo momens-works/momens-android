@@ -9,6 +9,7 @@ data class TaskEditRequestDto(
     @SerialName("roles") val roles: List<String>,
     @SerialName("assignee_id") val assigneeId: String?,
     @SerialName("priority") val priority: String,
+    @SerialName("due_date") val dueDate: String?,
     @SerialName("status") val status: String,
     @SerialName("purpose") val purpose: String,
     @SerialName("checklist_items") val checklistItems: List<ChecklistItems>,
@@ -16,7 +17,7 @@ data class TaskEditRequestDto(
 
 @Serializable
 data class ChecklistItems(
-    @SerialName("id") val id: String?,
+    @SerialName("id") val id: String? = null,
     @SerialName("title") val title: String,
     @SerialName("completed") val completed: Boolean,
 )

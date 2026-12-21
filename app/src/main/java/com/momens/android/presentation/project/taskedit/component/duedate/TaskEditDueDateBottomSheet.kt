@@ -15,7 +15,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskEditDueDateBottomSheet(
-    originalDate: LocalDate,
+    originalDate: LocalDate?,
     onDueDateChange: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
