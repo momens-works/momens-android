@@ -84,7 +84,6 @@ private fun SignalSortOption(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true)
 @Composable
 private fun SignalSortBottomSheetPreview() {
