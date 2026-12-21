@@ -32,7 +32,7 @@ fun SignalList(
             top = 16.dp,
             bottom = SIGNAL_LIST_BOTTOM_PADDING,
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(
             items = signals,
@@ -42,8 +42,10 @@ fun SignalList(
                 type = signal.type,
                 title = signal.title,
                 impact = signal.impact,
-                minsuSuggestion = signal.minsuSuggestion,
                 onClick = { onSignalClick(signal) },
+                sources = signal.sources,
+                evidenceCount = signal.evidenceCount,
+                timeLabel = signal.timeLabel,
             )
         }
     }
@@ -61,6 +63,9 @@ private fun SignalListPreview() {
                     title = "Android 13+ 권한 요청 플로우에서 이탈 가능성 발견",
                     impact = "MVP 완료율과 온보딩 품질에 영향을 줄 수 있습니다.",
                     minsuSuggestion = "내용이 들어갈 공간입니다",
+                    sources = persistentListOf("Slack", "Figma"),
+                    evidenceCount = 3,
+                    timeLabel = "2시간 전",
                 ),
                 SignalCardUiModel(
                     id = "2",

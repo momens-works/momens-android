@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +27,6 @@ import com.momens.android.core.common.state.UiState
 import com.momens.android.core.designsystem.component.button.MomensFloatingActionButton
 import com.momens.android.core.designsystem.component.header.MomensDefaultHeader
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
-import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.MomensSnackbarType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
@@ -41,8 +38,8 @@ import com.momens.android.presentation.project.task.component.TaskBottomSheet
 import com.momens.android.presentation.project.task.component.TaskEmptyView
 import com.momens.android.presentation.project.task.component.TaskFilterBar
 import com.momens.android.presentation.project.task.component.TaskStatusBox
-import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 
 @Composable
 fun TaskRoute(
@@ -53,19 +50,31 @@ fun TaskRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val projectContext by viewModel.projectContext.collectAsStateWithLifecycle()
+    val isCreatingTask by viewModel.isCreatingTask.collectAsStateWithLifecycle()
     val globalUiEvent = LocalGlobalUiEventTrigger.current
 
     val renderState = rememberMinDurationUiState(uiState)
     var pendingActionSnackbar by remember { mutableStateOf<SnackbarState?>(null) }
+    var showTaskBottomSheet by remember { mutableStateOf(false) }
+    var sheetProjectId by remember { mutableStateOf<String?>(null) }
+    var sheetErrorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(projectContext.projectId) {
-        projectContext.projectId?.let(viewModel::loadTaskBoard)
+        viewModel.loadTaskBoard(projectContext.projectId)
+        if (!isCreatingTask && sheetProjectId != projectContext.projectId) {
+            showTaskBottomSheet = false
+            sheetProjectId = null
+            sheetErrorMessage = null
+        }
     }
 
     LaunchedEffect(viewModel) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is TaskSideEffect.ShowActionSnackbar -> {
+                is TaskSideEffect.TaskCreated -> {
+                    showTaskBottomSheet = false
+                    sheetProjectId = null
+                    sheetErrorMessage = null
                     pendingActionSnackbar = SnackbarState(
                         content = MomensSnackbarModel(
                             title = effect.message,
@@ -82,16 +91,37 @@ fun TaskRoute(
                     )
                 }
 
+                is TaskSideEffect.TaskCreationFailed -> {
+                    if (showTaskBottomSheet && sheetProjectId == effect.projectId &&
+                        viewModel.projectContext.value.projectId == effect.projectId
+                    ) {
+                        sheetErrorMessage = effect.message
+                    } else {
+                        showTaskBottomSheet = false
+                        sheetProjectId = null
+                        globalUiEvent.showSnackbar(
+                            SnackbarState(content = MomensSnackbarModel(title = effect.message)),
+                        )
+                    }
+                }
+
                 is TaskSideEffect.NavigateToTaskDetail -> navigateToTaskDetail(effect.taskId)
             }
         }
     }
 
-    LaunchedEffect(renderState, pendingActionSnackbar) {
+    LaunchedEffect(showTaskBottomSheet, pendingActionSnackbar) {
         val snackbar = pendingActionSnackbar ?: return@LaunchedEffect
-        if (renderState is UiState.Success) {
+        if (!showTaskBottomSheet) {
             globalUiEvent.showSnackbar(snackbar)
             pendingActionSnackbar = null
+        }
+    }
+
+    LaunchedEffect(sheetErrorMessage) {
+        if (sheetErrorMessage != null) {
+            delay(2_000)
+            sheetErrorMessage = null
         }
     }
 
@@ -107,11 +137,28 @@ fun TaskRoute(
                 onProfileClick = onProfileClick,
                 uiState = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
-                onRegisterClick = viewModel::addTask,
                 onClearFilters = { projectContext.projectId?.let(viewModel::loadTaskBoard) },
+                onAddClick = {
+                    sheetProjectId = projectContext.projectId
+                    sheetErrorMessage = null
+                    showTaskBottomSheet = true
+                },
             )
 
         UiState.Empty -> Unit
+    }
+
+    if (showTaskBottomSheet) {
+        TaskBottomSheet(
+            isCreatingTask = isCreatingTask,
+            errorMessage = sheetErrorMessage,
+            onDismiss = {
+                showTaskBottomSheet = false
+                sheetProjectId = null
+                sheetErrorMessage = null
+            },
+            onRegisterClick = viewModel::addTask,
+        )
     }
 }
 
@@ -122,21 +169,10 @@ private fun TaskScreen(
     avatarUrl: String?,
     onTaskClick: (String) -> Unit,
     onProfileClick: () -> Unit,
-    onRegisterClick: (title: String, role: MomensTaskButtonType, priority: ImportantLevel) -> Unit,
     onClearFilters: () -> Unit,
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showTaskBottomSheet by remember { mutableStateOf(false) }
-    val titleState = rememberTextFieldState()
-    var selectedRole by remember { mutableStateOf<MomensTaskButtonType?>(null) }
-    var selectedPriority by remember { mutableStateOf<ImportantLevel?>(null) }
-
-    val resetTaskInput = {
-        titleState.clearText()
-        selectedRole = null
-        selectedPriority = null
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -182,33 +218,10 @@ private fun TaskScreen(
         }
 
         MomensFloatingActionButton(
-            onClick = { showTaskBottomSheet = true },
+            onClick = onAddClick,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 80.dp),
-        )
-    }
-
-    if (showTaskBottomSheet) {
-        TaskBottomSheet(
-            titleState = titleState,
-            selectedRole = selectedRole,
-            selectedPriority = selectedPriority,
-            onRoleSelect = { selectedRole = it },
-            onPrioritySelect = { selectedPriority = it },
-            onDismiss = {
-                resetTaskInput()
-                showTaskBottomSheet = false
-            },
-            onRegisterClick = {
-                onRegisterClick(
-                    titleState.text.toString(),
-                    requireNotNull(selectedRole),
-                    requireNotNull(selectedPriority),
-                )
-                resetTaskInput()
-                showTaskBottomSheet = false
-            },
         )
     }
 }
@@ -225,8 +238,8 @@ private fun TaskScreenPreview() {
                 avatarUrl = null,
                 onTaskClick = {},
                 onProfileClick = {},
-                onRegisterClick = { _, _, _ -> },
                 onClearFilters = {},
+                onAddClick = {},
             )
         }
     }
@@ -236,6 +249,24 @@ private fun TaskScreenPreview() {
 @Composable
 private fun TaskScreenEmptyPreview() {
     MomensTheme {
+        Scaffold { innerPadding ->
+            TaskScreen(
+                paddingValues = innerPadding,
+                uiState = TaskUiState.FakeEmpty,
+                avatarUrl = null,
+                onTaskClick = {},
+                onProfileClick = {},
+                onClearFilters = {},
+                onAddClick = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 375, heightDp = 798)
+@Composable
+private fun TaskScreenFilterEmptyPreview() {
+    MomensTheme {
         Box {
             Scaffold { innerPadding ->
                 TaskScreen(
@@ -244,8 +275,8 @@ private fun TaskScreenEmptyPreview() {
                     avatarUrl = null,
                     onTaskClick = {},
                     onProfileClick = {},
-                    onRegisterClick = { _, _, _ -> },
                     onClearFilters = {},
+                    onAddClick = {},
                 )
             }
             MomensMainTabBar(
