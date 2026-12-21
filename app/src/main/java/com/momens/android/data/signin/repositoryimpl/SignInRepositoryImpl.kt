@@ -40,12 +40,12 @@ class SignInRepositoryImpl @Inject constructor(
         )
 
         val onboardingCompleted = runCatching {
-            syncProjectContext(saveProjectContext = projectManager.currentProjectContext.projectId == null)
-        }.onFailure {
+            syncProjectContext()
+        }.getOrElse {
             tokenManager.clearTokens()
             projectManager.clearProjectContext()
             throw it
-        }.getOrThrow()
+        }
 
         pushDeviceRepository.registerCurrentDevice()
             .onFailure { Timber.tag(TAG).w(it, "푸시 기기 등록 실패") }
@@ -71,7 +71,7 @@ class SignInRepositoryImpl @Inject constructor(
                 refreshToken = response.refreshToken,
             )
 
-            syncProjectContext()
+            syncProjectContext(saveProjectContext = projectManager.currentProjectContext.projectId == null)
         }
 
         if (result.isSuccess) {
