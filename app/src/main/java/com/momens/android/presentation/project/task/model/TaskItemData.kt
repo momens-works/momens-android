@@ -2,7 +2,6 @@ package com.momens.android.presentation.project.task.model
 
 import androidx.compose.runtime.Immutable
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.data.project.task.model.TaskItem
 import com.momens.android.presentation.project.model.Assignee
 import com.momens.android.presentation.project.task.extension.withAdditionalCount
@@ -17,7 +16,6 @@ data class TaskItemData(
     val role: MomensTaskButtonType?,
     val priority: ImportantLevel,
     val materialCount: Int,
-    val tone: ImportantTone,
     val roles: ImmutableList<MomensTaskButtonType> = listOfNotNull(role).toImmutableList(),
     val assignee: Assignee? = null,
     val dueDate: LocalDate? = null,
@@ -35,7 +33,6 @@ fun TaskItem.toUiModel(): TaskItemData = TaskItemData(
     role = roles.firstOrNull()?.toButtonType(),
     priority = priority.toImportantLevel(),
     materialCount = materialCount,
-    tone = ImportantTone.WHITE,
     roles = roles.map { it.toButtonType() }.toImmutableList(),
 )
 

@@ -1,7 +1,6 @@
 package com.momens.android.presentation.project.task.model
 
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.data.project.task.model.TaskItem
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -53,7 +52,6 @@ class TaskItemDataTest {
         roles = roles,
         priority = ImportantLevel.LOW,
         materialCount = 0,
-        tone = ImportantTone.WHITE,
         dueDate = dueDate,
     )
 }

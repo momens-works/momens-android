@@ -12,7 +12,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.component.sectiontitle.MomensSectionTitle
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
@@ -69,7 +68,6 @@ private fun TaskStatusBoxPreview() {
                 roles = persistentListOf(MomensTaskButtonType.FRONTEND, MomensTaskButtonType.DESIGN),
                 priority = ImportantLevel.LOW,
                 materialCount = 4,
-                tone = ImportantTone.WHITE,
             ),
             TaskItemData(
                 id = "6f9c1a2b-8e3d-4f5a-9b1c-1d2e3f4a5b6c",
@@ -77,7 +75,6 @@ private fun TaskStatusBoxPreview() {
                 role = MomensTaskButtonType.FRONTEND,
                 priority = ImportantLevel.HIGH,
                 materialCount = 3,
-                tone = ImportantTone.WHITE,
             ),
         )
 
@@ -106,7 +103,6 @@ private fun TaskStatusBoxPreview() {
                             role = MomensTaskButtonType.FRONTEND,
                             priority = ImportantLevel.MEDIUM,
                             materialCount = 4,
-                            tone = ImportantTone.WHITE,
                         ),
                     ),
                     onTaskClick = {},

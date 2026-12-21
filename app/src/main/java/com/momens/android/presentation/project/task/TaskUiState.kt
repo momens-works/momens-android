@@ -2,7 +2,6 @@ package com.momens.android.presentation.project.task
 
 import androidx.compose.runtime.Immutable
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.component.calendar.CalendarSelection
 import com.momens.android.data.project.task.model.TaskBoard
@@ -53,7 +52,6 @@ data class TaskUiState(
                 roles = persistentListOf(MomensTaskButtonType.FRONTEND, MomensTaskButtonType.DESIGN),
                 priority = ImportantLevel.LOW,
                 materialCount = 2,
-                tone = ImportantTone.WHITE,
                 assignee = Assignee(id = "preview-assignee", name = "강채원", url = null),
                 dueDate = LocalDate.of(2026, 9, 25),
             ),
@@ -63,7 +61,6 @@ data class TaskUiState(
                 role = MomensTaskButtonType.FRONTEND,
                 priority = ImportantLevel.LOW,
                 materialCount = 2,
-                tone = ImportantTone.WHITE,
                 assignee = Assignee(id = "preview-assignee", name = "강채원", url = null),
                 dueDate = LocalDate.of(2026, 9, 25),
             ),
@@ -73,7 +70,6 @@ data class TaskUiState(
                 role = MomensTaskButtonType.FRONTEND,
                 priority = ImportantLevel.LOW,
                 materialCount = 2,
-                tone = ImportantTone.WHITE,
                 assignee = Assignee(id = "preview-assignee", name = "강채원", url = null),
                 dueDate = LocalDate.of(2026, 9, 25),
             ),
