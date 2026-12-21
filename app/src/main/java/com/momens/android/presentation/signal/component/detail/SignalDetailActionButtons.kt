@@ -4,8 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -30,7 +34,9 @@ fun SignalDetailActionButtons(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SignalDeleteIconButton(onClick = onDeleteClick)
@@ -38,7 +44,9 @@ fun SignalDetailActionButtons(
         MomensCtaButton(
             onClick = onReviewedClick,
             type = MomensCtaType.CANCEL,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
         ) {
             Text(
                 text = "검토 완료",
@@ -50,7 +58,9 @@ fun SignalDetailActionButtons(
         MomensCtaButton(
             onClick = onRegisterTaskClick,
             type = MomensCtaType.DEFAULT,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
         ) {
             Text(
                 text = "태스크 등록",
@@ -70,7 +80,6 @@ private fun SignalDeleteIconButton(
 
     Box(
         modifier = modifier
-            .size(56.dp)
             .background(
                 color = MomensTheme.colors.gray100,
                 shape = shape,
@@ -87,7 +96,9 @@ private fun SignalDeleteIconButton(
             painter = painterResource(id = R.drawable.ic_trash),
             contentDescription = "삭제",
             tint = MomensTheme.colors.gray500,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier
+                .padding(all = 16.dp)
+                .size(24.dp),
         )
     }
 }
