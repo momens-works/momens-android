@@ -22,6 +22,7 @@ import com.momens.android.presentation.splash.viewmodel.SplashViewModel
 fun SplashRoute(
     paddingValues: PaddingValues,
     navigateToSignal: () -> Unit,
+    navigateToOnboarding: () -> Unit,
     navigateToSignIn: () -> Unit,
     viewModel: SplashViewModel = hiltViewModel(),
 ) {
@@ -30,6 +31,8 @@ fun SplashRoute(
             when (sideEffect) {
                 SplashSideEffect.NavigateToSignIn ->
                     navigateToSignIn()
+                SplashSideEffect.NavigateToOnboarding ->
+                    navigateToOnboarding()
                 SplashSideEffect.NavigateToSignal ->
                     navigateToSignal()
             }

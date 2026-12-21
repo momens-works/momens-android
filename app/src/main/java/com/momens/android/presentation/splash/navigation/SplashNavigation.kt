@@ -24,12 +24,14 @@ fun NavController.navigateToSplash(
 fun NavGraphBuilder.splashNavGraph(
     paddingValues: PaddingValues,
     navigateToSignal: () -> Unit,
+    navigateToOnboarding: () -> Unit,
     navigateToSignIn: () -> Unit,
 ) {
     composable<Splash> {
         SplashRoute(
             paddingValues = paddingValues,
             navigateToSignal = navigateToSignal,
+            navigateToOnboarding = navigateToOnboarding,
             navigateToSignIn = navigateToSignIn,
         )
     }

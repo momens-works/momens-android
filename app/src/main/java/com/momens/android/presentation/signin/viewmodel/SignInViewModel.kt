@@ -2,7 +2,6 @@ package com.momens.android.presentation.signin.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.momens.android.core.local.onboarding.OnboardingManager
 import com.momens.android.core.sdk.google.GoogleSignInCancelledException
 import com.momens.android.core.util.suspendRunCatching
 import com.momens.android.data.signin.repository.SignInRepository
@@ -11,13 +10,12 @@ import com.momens.android.presentation.signin.state.SignInSideEffect
 import com.momens.android.presentation.signin.state.SignInUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import timber.log.Timber
@@ -25,22 +23,25 @@ import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
-class SignInViewModel @Inject constructor(
+class SignInViewModel internal constructor(
     private val signInRepository: SignInRepository,
-    private val onboardingManager: OnboardingManager,
-    private val networkChecker: SignInNetworkChecker,
+    private val hasInternetConnection: () -> Boolean,
 ) : ViewModel() {
+    @Inject constructor(
+        signInRepository: SignInRepository,
+        networkChecker: SignInNetworkChecker,
+    ) : this(signInRepository, networkChecker::hasInternetConnection)
 
     private val _signInState = MutableStateFlow(SignInUiState())
     val signInState: StateFlow<SignInUiState> = _signInState.asStateFlow()
 
-    private val _sideEffect = MutableSharedFlow<SignInSideEffect>()
-    val sideEffect: SharedFlow<SignInSideEffect> = _sideEffect.asSharedFlow()
+    private val _sideEffect = Channel<SignInSideEffect>(Channel.BUFFERED)
+    val sideEffect: Flow<SignInSideEffect> = _sideEffect.receiveAsFlow()
 
     fun onGoogleSignInClick() {
         if (_signInState.value.isLoading) return
 
-        if (!networkChecker.hasInternetConnection()) {
+        if (!hasInternetConnection()) {
             showSignInFailure(SignInFeedback.NETWORK_FAILED)
             return
         }
@@ -48,7 +49,7 @@ class SignInViewModel @Inject constructor(
         _signInState.value = SignInUiState(isLoading = true)
 
         viewModelScope.launch {
-            _sideEffect.emit(SignInSideEffect.LaunchGoogleSignIn)
+            _sideEffect.send(SignInSideEffect.LaunchGoogleSignIn)
         }
     }
 
@@ -65,7 +66,7 @@ class SignInViewModel @Inject constructor(
                     return@fold
                 }
 
-                val feedback = if (throwable is IOException || !networkChecker.hasInternetConnection()) {
+                val feedback = if (throwable is IOException || !hasInternetConnection()) {
                     SignInFeedback.NETWORK_FAILED
                 } else {
                     SignInFeedback.AUTHENTICATION_FAILED
@@ -82,8 +83,7 @@ class SignInViewModel @Inject constructor(
     private fun showSignInFailure(feedback: SignInFeedback) {
         _signInState.value = SignInUiState()
         viewModelScope.launch {
-            _sideEffect.subscriptionCount.first { it > 0 }
-            _sideEffect.emit(SignInSideEffect.ShowSnackbar(feedback))
+            _sideEffect.send(SignInSideEffect.ShowSnackbar(feedback))
         }
     }
 
@@ -92,13 +92,14 @@ class SignInViewModel @Inject constructor(
             suspendRunCatching {
                 signInRepository.signInWithGoogle(idToken).getOrThrow()
             }
-                .onSuccess {
-                    val sideEffect = if (onboardingManager.getHasSeenOnboarding()) {
+                .onSuccess { onboardingCompleted ->
+                    _signInState.value = SignInUiState()
+                    val sideEffect = if (onboardingCompleted) {
                         SignInSideEffect.NavigateToSignal
                     } else {
                         SignInSideEffect.NavigateToOnboarding
                     }
-                    _sideEffect.emit(sideEffect)
+                    _sideEffect.send(sideEffect)
                 }
                 .onFailure { throwable ->
                     Timber.e(throwable, "Google 로그인 또는 bootstrap 처리 실패")
