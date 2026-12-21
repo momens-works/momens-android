@@ -17,12 +17,12 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 @Composable
 fun MomensDivider(
     modifier: Modifier = Modifier,
-    thickness: Dp = 4.dp,
+    height: Dp = 4.dp,
     color: Color = MomensTheme.colors.gray100,
 ) {
     HorizontalDivider(
         modifier = modifier.fillMaxWidth(),
-        thickness = thickness,
+        thickness = height,
         color = color,
     )
 }

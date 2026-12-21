@@ -53,7 +53,7 @@ fun SignalTabBar(
         }
 
         MomensDivider(
-            thickness = 1.dp,
+            height = 1.dp,
             color = MomensTheme.colors.gray200,
         )
     }
