@@ -18,7 +18,9 @@ fun MyPageCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MomensTheme.colors.white),
+            .background(
+                color = MomensTheme.colors.white,
+                shape = RoundedCornerShape(12.dp)
+            ),
     ) { content() }
 }
