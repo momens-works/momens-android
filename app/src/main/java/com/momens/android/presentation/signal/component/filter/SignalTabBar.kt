@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.theme.MomensTheme
-import com.momens.android.presentation.signal.component.SignalTab
 import com.momens.android.presentation.signal.model.SignalSortType
 import com.momens.android.presentation.signal.model.SignalTabStatus
 

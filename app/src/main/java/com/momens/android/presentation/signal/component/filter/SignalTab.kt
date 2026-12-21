@@ -1,4 +1,4 @@
-package com.momens.android.presentation.signal.component
+package com.momens.android.presentation.signal.component.filter
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
