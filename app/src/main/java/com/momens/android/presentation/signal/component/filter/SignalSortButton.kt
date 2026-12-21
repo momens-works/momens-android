@@ -26,7 +26,7 @@ fun SignalSortButton(
     Row(
         modifier = modifier
             .noRippleClickable(onClick = onClick)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
