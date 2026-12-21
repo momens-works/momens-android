@@ -38,6 +38,7 @@ import com.momens.android.presentation.project.task.component.TaskBottomSheet
 import com.momens.android.presentation.project.task.component.TaskEmptyView
 import com.momens.android.presentation.project.task.component.TaskFilterBar
 import com.momens.android.presentation.project.task.component.TaskStatusBox
+import com.momens.android.presentation.project.task.model.TaskFilterUiModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
@@ -138,6 +139,7 @@ fun TaskRoute(
                 uiState = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
                 onClearFilters = { projectContext.projectId?.let(viewModel::loadTaskBoard) },
+                onFilterClick = {},
                 onAddClick = {
                     sheetProjectId = projectContext.projectId
                     sheetErrorMessage = null
@@ -170,6 +172,7 @@ private fun TaskScreen(
     onTaskClick: (String) -> Unit,
     onProfileClick: () -> Unit,
     onClearFilters: () -> Unit,
+    onFilterClick: (TaskFilterUiModel) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -185,7 +188,10 @@ private fun TaskScreen(
                 avatarUrl = avatarUrl,
             )
 
-            TaskFilterBar(filters = uiState.filters)
+            TaskFilterBar(
+                filters = uiState.filters,
+                onFilterClick = onFilterClick,
+            )
 
             if (uiState.isFilteredEmpty) {
                 TaskEmptyView(
@@ -239,6 +245,7 @@ private fun TaskScreenPreview() {
                 onTaskClick = {},
                 onProfileClick = {},
                 onClearFilters = {},
+                onFilterClick = {},
                 onAddClick = {},
             )
         }
@@ -257,6 +264,7 @@ private fun TaskScreenEmptyPreview() {
                 onTaskClick = {},
                 onProfileClick = {},
                 onClearFilters = {},
+                onFilterClick = {},
                 onAddClick = {},
             )
         }
@@ -276,6 +284,7 @@ private fun TaskScreenFilterEmptyPreview() {
                     onTaskClick = {},
                     onProfileClick = {},
                     onClearFilters = {},
+                    onFilterClick = {},
                     onAddClick = {},
                 )
             }

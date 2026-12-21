@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
+import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.calendar.CalendarSelection
 import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.type.ImportantLevel
@@ -33,6 +34,7 @@ import java.time.LocalDate
 @Composable
 fun TaskFilterBar(
     filters: ImmutableList<TaskFilterUiModel>,
+    onFilterClick: (TaskFilterUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -56,7 +58,10 @@ fun TaskFilterBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 filters.forEach { filter ->
-                    TaskFilterChip(filter = filter)
+                    TaskFilterChip(
+                        filter = filter,
+                        onClick = { onFilterClick(filter) },
+                    )
                 }
             }
         }
@@ -65,13 +70,18 @@ fun TaskFilterBar(
 }
 
 @Composable
-private fun TaskFilterChip(filter: TaskFilterUiModel) {
+private fun TaskFilterChip(
+    filter: TaskFilterUiModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val backgroundColor = if (filter.isSelected) MomensTheme.colors.primary50 else MomensTheme.colors.white
     val contentColor = if (filter.isSelected) MomensTheme.colors.white else MomensTheme.colors.gray800
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .background(backgroundColor, RoundedCornerShape(4.dp))
+            .noRippleClickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -101,6 +111,7 @@ private fun TaskFilterBarPreview() {
                 TaskFilterUiModel.DueDate(),
                 TaskFilterUiModel.Priority(),
             ),
+            onFilterClick = {},
         )
     }
 }
@@ -123,6 +134,7 @@ private fun TaskFilterBarSelectedPreview() {
                 ),
                 TaskFilterUiModel.Priority(persistentListOf(ImportantLevel.HIGH)),
             ),
+            onFilterClick = {},
         )
     }
 }
