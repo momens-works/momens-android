@@ -12,13 +12,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.component.sectiontitle.MomensSectionTitle
 import com.momens.android.core.designsystem.component.type.ImportantLevel
-import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.task.model.TaskItemData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import java.time.LocalDate
 
 @Composable
 fun TaskStatusBox(
@@ -43,10 +43,12 @@ fun TaskStatusBox(
             tasks.forEach { task ->
                 TaskListItem(
                     text = task.title,
-                    label = task.role?.text,
+                    label = task.roleLabel,
                     level = task.priority,
-                    tone = task.tone,
-                    count = task.materialCount.toString(),
+                    count = task.materialCount,
+                    assigneeName = task.assignee?.name,
+                    dueDate = task.dueDate,
+                    isOverdue = task.isOverdue(LocalDate.now()),
                     onClick = { onTaskClick(task) },
                 )
             }
@@ -58,15 +60,14 @@ fun TaskStatusBox(
 @Composable
 private fun TaskStatusBoxPreview() {
     MomensTheme {
-
         val dummyTasks = persistentListOf(
             TaskItemData(
                 id = "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                 title = "text",
                 role = MomensTaskButtonType.FRONTEND,
+                roles = persistentListOf(MomensTaskButtonType.FRONTEND, MomensTaskButtonType.DESIGN),
                 priority = ImportantLevel.LOW,
                 materialCount = 4,
-                tone = ImportantTone.WHITE,
             ),
             TaskItemData(
                 id = "6f9c1a2b-8e3d-4f5a-9b1c-1d2e3f4a5b6c",
@@ -74,7 +75,6 @@ private fun TaskStatusBoxPreview() {
                 role = MomensTaskButtonType.FRONTEND,
                 priority = ImportantLevel.HIGH,
                 materialCount = 3,
-                tone = ImportantTone.WHITE,
             ),
         )
 
@@ -102,8 +102,7 @@ private fun TaskStatusBoxPreview() {
                             title = "text",
                             role = MomensTaskButtonType.FRONTEND,
                             priority = ImportantLevel.MEDIUM,
-                            materialCount = 2,
-                            tone = ImportantTone.WHITE,
+                            materialCount = 4,
                         ),
                     ),
                     onTaskClick = {},
