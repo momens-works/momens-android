@@ -26,7 +26,7 @@ fun MyPageLogoutModal(
         MomensModal(
             title = if (isLoading) "로그아웃 중입니다." else "로그아웃하시겠습니까?",
             description = if (isLoading) {
-                "로그아웃이 완료될 때까지 잠시만 기다려 주세요."
+                "로그아웃 중입니다. 잠시만 기다려 주시기 바랍니다."
             } else {
                 "로그아웃하면 이 기기에서 알림을 받을 수 없습니다."
             },
