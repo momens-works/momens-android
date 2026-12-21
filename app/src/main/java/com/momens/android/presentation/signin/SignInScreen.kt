@@ -2,6 +2,7 @@ package com.momens.android.presentation.signin
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,12 +24,20 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.R
 import com.momens.android.core.common.extension.collectSideEffect
-import com.momens.android.core.common.state.UiState
 import com.momens.android.core.designsystem.component.button.MomensCtaButton
 import com.momens.android.core.designsystem.component.logo.MomensLogo
+import com.momens.android.core.designsystem.component.snackbar.MomensSnackbar
+import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.type.MomensCtaType
 import com.momens.android.core.designsystem.theme.MomensTheme
+import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
+import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.signin.sdk.rememberGoogleSignInLauncher
+import com.momens.android.presentation.signin.state.SignInFeedback
+import com.momens.android.presentation.signin.state.SignInSideEffect
+import com.momens.android.presentation.signin.state.SignInUiState
+import com.momens.android.presentation.signin.viewmodel.SignInViewModel
+import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 fun SignInRoute(
@@ -39,12 +48,24 @@ fun SignInRoute(
 ) {
     val signInState by viewModel.signInState.collectAsStateWithLifecycle()
     val googleSignInLauncher = rememberGoogleSignInLauncher()
+    val globalUiEvent = LocalGlobalUiEventTrigger.current
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
             SignInSideEffect.LaunchGoogleSignIn -> {
-                viewModel.onGoogleSignInResult(
-                    googleSignInLauncher.launch(),
+                try {
+                    viewModel.onGoogleSignInResult(googleSignInLauncher.launch())
+                } catch (exception: CancellationException) {
+                    viewModel.onGoogleSignInInterrupted()
+                    throw exception
+                }
+            }
+
+            is SignInSideEffect.ShowSnackbar -> {
+                globalUiEvent.showSnackbar(
+                    SnackbarState(
+                        content = MomensSnackbarModel(title = sideEffect.feedback.message),
+                    ),
                 )
             }
 
@@ -56,7 +77,7 @@ fun SignInRoute(
 
     SignInScreen(
         paddingValues = paddingValues,
-        isGoogleLoginEnabled = signInState !is UiState.Loading,
+        uiState = signInState,
         onGoogleLoginClick = viewModel::onGoogleSignInClick,
     )
 }
@@ -64,7 +85,7 @@ fun SignInRoute(
 @Composable
 private fun SignInScreen(
     paddingValues: PaddingValues,
-    isGoogleLoginEnabled: Boolean,
+    uiState: SignInUiState,
     onGoogleLoginClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,7 +112,7 @@ private fun SignInScreen(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 onClick = onGoogleLoginClick,
                 type = MomensCtaType.LOGIN,
-                enabled = isGoogleLoginEnabled,
+                enabled = !uiState.isLoading,
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,7 +152,40 @@ private fun SignInScreenPreview() {
     MomensTheme {
         SignInScreen(
             paddingValues = PaddingValues(),
-            isGoogleLoginEnabled = true,
+            uiState = SignInUiState(),
+            onGoogleLoginClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SignInScreenFailurePreview() {
+    MomensTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            SignInScreen(
+                paddingValues = PaddingValues(),
+                uiState = SignInUiState(),
+                onGoogleLoginClick = {},
+            )
+            MomensSnackbar(
+                content = MomensSnackbarModel(title = SignInFeedback.NETWORK_FAILED.message),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 8.dp),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SignInScreenLoadingPreview() {
+    MomensTheme {
+        SignInScreen(
+            paddingValues = PaddingValues(),
+            uiState = SignInUiState(isLoading = true),
             onGoogleLoginClick = {},
         )
     }
