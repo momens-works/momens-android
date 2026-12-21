@@ -34,7 +34,7 @@ fun MyPageLogoutModal(
             onCancel = onDismiss,
             onConfirm = onConfirm,
             isLoading = isLoading,
-            modifier = modifier.padding(horizontal = 21.dp),
+            modifier = modifier.padding(horizontal = 20.dp),
         )
     }
 }
