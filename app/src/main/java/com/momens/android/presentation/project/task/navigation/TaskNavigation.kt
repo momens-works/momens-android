@@ -24,11 +24,13 @@ fun NavController.navigateToTask(
 fun NavGraphBuilder.taskNavGraph(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
+    navigateToMyPage: () -> Unit,
 ) {
     composable<Task> {
         TaskRoute(
             paddingValues = paddingValues,
             navigateToTaskDetail = navigateToTaskDetail,
+            onProfileClick = navigateToMyPage,
         )
     }
 }

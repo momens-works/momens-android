@@ -53,6 +53,7 @@ fun MomensNavHost(
         taskNavGraph(
             paddingValues = paddingValues,
             navigateToTaskDetail = appState::navigateToTaskDetail,
+            navigateToMyPage = { appState.navigateToMyPage() },
         )
         taskEditNavGraph(
             paddingValues = paddingValues,
