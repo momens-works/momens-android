@@ -21,6 +21,7 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.model.signal.SignalFilterType
 import com.momens.android.presentation.brief.model.BriefSignalItemUiModel
 import com.momens.android.presentation.brief.model.BriefSignalSummaryFilter
+import com.momens.android.presentation.brief.model.visibleBriefFilters
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -66,9 +67,7 @@ private fun BriefSignalFilterButton(
     onFilterClick: (SignalFilterType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val visibleFilters = filters.filter { filter ->
-        filter.type == SignalFilterType.ALL || filter.count > 0
-    }
+    val visibleFilters = filters.visibleBriefFilters()
 
     val selectedVisibleFilterType =
         visibleFilters.find { filter -> filter.type == selectedFilterType }?.type
