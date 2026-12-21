@@ -182,11 +182,11 @@ fun TaskEditCompletionRuleBox(
             contentDescription = null,
             tint = MomensTheme.colors.gray800,
             modifier = Modifier
+                .padding(start = 12.dp)
                 .size(14.dp)
                 .noRippleClickable(
                     onClick = { onClearClick(rule.localId) },
-                )
-                .padding(start = 12.dp),
+                ),
         )
     }
 }
