@@ -87,37 +87,52 @@ fun TaskListItem(
         MomensDivider(height = 1.dp)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_calendar),
-                contentDescription = null,
-                tint = MomensTheme.colors.gray600,
-                modifier = Modifier.size(18.dp),
-            )
-            Text(
-                text = dueDate?.toFilterText() ?: "-",
-                color = if (isOverdue && dueDate != null) MomensTheme.colors.pointRed else MomensTheme.colors.gray600,
-                style = MomensTheme.typography.bodyM12,
-                modifier = Modifier.padding(start = 4.dp),
-            )
+            TaskListItemDueDate(dueDate = dueDate, isOverdue = isOverdue)
             Spacer(modifier = Modifier.weight(1f))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    painter = painterResource(id = level.grayIcon),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp),
-                )
-                Text(
-                    text = level.text,
-                    color = MomensTheme.colors.gray600,
-                    style = MomensTheme.typography.bodyM12,
-                )
-            }
-            TaskListItemCount(count = count.toString())
+            TaskListItemPriority(level = level)
+            TaskListItemCount(count = count)
         }
+    }
+}
+
+@Composable
+private fun TaskListItemDueDate(
+    dueDate: LocalDate?,
+    isOverdue: Boolean,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painter = painterResource(id = R.drawable.ic_calendar),
+            contentDescription = null,
+            tint = MomensTheme.colors.gray600,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = dueDate?.toFilterText() ?: "-",
+            color = if (isOverdue && dueDate != null) MomensTheme.colors.pointRed else MomensTheme.colors.gray600,
+            style = MomensTheme.typography.bodyM12,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun TaskListItemPriority(level: ImportantLevel) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            painter = painterResource(id = level.grayIcon),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(24.dp),
+        )
+        Text(
+            text = level.text,
+            color = MomensTheme.colors.gray600,
+            style = MomensTheme.typography.bodyM12,
+        )
     }
 }
 
@@ -144,7 +159,7 @@ private fun TaskListItemLabel(
 
 @Composable
 private fun TaskListItemCount(
-    count: String,
+    count: Int,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -160,7 +175,7 @@ private fun TaskListItemCount(
         )
 
         Text(
-            text = count,
+            text = count.toString(),
             color = MomensTheme.colors.gray600,
             style = MomensTheme.typography.bodyM12,
         )
