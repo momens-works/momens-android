@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
@@ -193,7 +192,8 @@ private fun MyPageScreen(
         LogoutModalState.HIDDEN -> Unit
 
         LogoutModalState.CONFIRM,
-        LogoutModalState.LOADING -> MyPageLogoutModal(
+        LogoutModalState.LOADING,
+            -> MyPageLogoutModal(
             isLoading = state.logoutModalState == LogoutModalState.LOADING,
             onDismiss = onLogoutDismiss,
             onConfirm = onLogoutConfirm,
@@ -214,7 +214,7 @@ private fun MyPageScreenPreview() {
             onLogoutItemClick = {},
             onLogoutDismiss = {},
             onLogoutConfirm = {},
-            onReLoadClick = {}
+            onReLoadClick = {},
         )
     }
 }
@@ -235,7 +235,7 @@ private fun MyPageScreenLogoutModalPreview() {
             onLogoutItemClick = {},
             onLogoutDismiss = {},
             onLogoutConfirm = {},
-            onReLoadClick = {}
+            onReLoadClick = {},
         )
     }
 }
