@@ -5,10 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,7 +26,7 @@ fun MomensImportantStatus(
     level: ImportantLevel,
     tone: ImportantTone,
     modifier: Modifier = Modifier,
-    isCheckVisible: Boolean = false,
+    showCheck: Boolean = false,
 ) {
     val iconRes = when (tone) {
         ImportantTone.GRAY -> level.grayIcon
@@ -44,24 +42,26 @@ fun MomensImportantStatus(
             )
             .padding(horizontal = 10.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (isCheckVisible) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_check),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (showCheck && tone == ImportantTone.BLUE) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MomensTheme.colors.white,
+                )
+            }
+
+            Image(
+                painter = painterResource(id = iconRes),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = tone.textColor(),
             )
         }
-
-        Spacer(modifier = Modifier.width(2.dp))
-
-        Image(
-            painter = painterResource(id = iconRes),
-            contentDescription = null,
-        )
-
-        Spacer(modifier = Modifier.width(4.dp))
 
         Text(
             text = level.text,
@@ -83,15 +83,29 @@ private fun MomensImportantStatusPreview() {
             MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.GRAY)
-            MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.BLUE, isCheckVisible = true)
-            MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.BLUE)
-            MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.BLUE)
-            MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.BLUE)
+            MomensImportantStatus(level = ImportantLevel.URGENT, tone = ImportantTone.GRAY)
             MomensImportantStatus(level = ImportantLevel.LOW, tone = ImportantTone.WHITE)
             MomensImportantStatus(level = ImportantLevel.MEDIUM, tone = ImportantTone.WHITE)
             MomensImportantStatus(level = ImportantLevel.HIGH, tone = ImportantTone.WHITE)
+            MomensImportantStatus(level = ImportantLevel.URGENT, tone = ImportantTone.WHITE)
         }
     }
 }
 
-
+@Preview(name = "Blue priorities with and without check", showBackground = true)
+@Composable
+private fun MomensImportantStatusSelectedPreview() {
+    MomensTheme {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ImportantLevel.entries.forEach { level ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MomensImportantStatus(level = level, tone = ImportantTone.BLUE)
+                    MomensImportantStatus(level = level, tone = ImportantTone.BLUE, showCheck = true)
+                }
+            }
+        }
+    }
+}

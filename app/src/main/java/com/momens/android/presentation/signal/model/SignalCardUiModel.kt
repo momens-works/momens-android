@@ -6,6 +6,7 @@ import com.momens.android.data.signal.model.SignalDetailModel
 import com.momens.android.data.signal.model.SignalSummaryModel
 import com.momens.android.data.signal.model.SignalTypeModel
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
@@ -15,6 +16,9 @@ data class SignalCardUiModel(
     val title: String,
     val impact: String,
     val minsuSuggestion: String,
+    val sources: ImmutableList<String> = persistentListOf(),
+    val evidenceCount: Int? = null,
+    val timeLabel: String? = null,
 )
 
 fun List<SignalSummaryModel>.toUiModels(): ImmutableList<SignalCardUiModel> =

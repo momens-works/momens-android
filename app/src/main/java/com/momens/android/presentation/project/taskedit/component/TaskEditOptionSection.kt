@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -21,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -113,7 +116,7 @@ fun TaskEditOptionSection(
                             tone = if (isSelectedPriority) {ImportantTone.BLUE}
                             else {ImportantTone.WHITE},
                             modifier = Modifier.noRippleClickable(onClick = {onPrioritySelect(priority)}),
-                            isCheckVisible = isSelectedPriority,
+                            showCheck = isSelectedPriority,
                         )
                     }
                 }
