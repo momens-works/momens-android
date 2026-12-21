@@ -36,11 +36,7 @@ sealed interface TaskFilterUiModel {
         val selection: CalendarSelection = CalendarSelection.None,
     ) : TaskFilterUiModel {
         override val label: String = "마감일"
-        override val displayText: String get() = when (selection) {
-            CalendarSelection.None -> label
-            is CalendarSelection.Single -> selection.date.toFilterText()
-            is CalendarSelection.Range -> "${selection.start.toFilterText()}-${selection.end.toFilterText()}"
-        }
+        override val displayText: String get() = selection.toFilterText() ?: label
         override val isSelected: Boolean get() = selection != CalendarSelection.None
     }
 

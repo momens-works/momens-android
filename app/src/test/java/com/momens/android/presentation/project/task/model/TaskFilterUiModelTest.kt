@@ -39,6 +39,7 @@ class TaskFilterUiModelTest {
 
         assertEquals("10/20", TaskFilterUiModel.DueDate(CalendarSelection.Single(start)).displayText)
         assertEquals("10/20-11/2", TaskFilterUiModel.DueDate(CalendarSelection.Range(start, end)).displayText)
+        assertEquals("마감일", TaskFilterUiModel.DueDate().displayText)
         assertFalse(TaskFilterUiModel.DueDate().isSelected)
     }
 }
