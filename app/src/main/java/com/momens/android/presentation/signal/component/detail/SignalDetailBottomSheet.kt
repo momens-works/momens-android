@@ -37,7 +37,7 @@ fun SignalDetailBottomSheet(
     modifier: Modifier = Modifier,
     onReviewedClick: () -> Unit = {},
 ) {
-    var isDeleteDialogVisible by remember { mutableStateOf(false) }
+    var isDeleteDialogVisible by remember(signal.id) { mutableStateOf(false) }
 
     MomensBottomSheet(
         onDismiss = onDismiss,
