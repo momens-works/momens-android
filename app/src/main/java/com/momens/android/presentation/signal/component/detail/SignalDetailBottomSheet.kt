@@ -1,5 +1,6 @@
 package com.momens.android.presentation.signal.component.detail
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,13 @@ fun SignalDetailBottomSheet(
 ) {
     var isDeleteDialogVisible by remember(detail?.id) { mutableStateOf(false) }
 
+    var isLoadAnimationPending by remember { mutableStateOf(detail == null) }
+    val loadAnimation = if (isLoadAnimationPending) {
+        Modifier.animateContentSize(finishedListener = { _, _ -> isLoadAnimationPending = false })
+    } else {
+        Modifier
+    }
+
     MomensBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
@@ -45,6 +53,7 @@ fun SignalDetailBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(loadAnimation)
                 .padding(horizontal = 20.dp, vertical = 24.dp),
         ) {
             if (detail == null) {
