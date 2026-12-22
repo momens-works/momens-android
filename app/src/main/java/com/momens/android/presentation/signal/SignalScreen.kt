@@ -43,6 +43,7 @@ fun SignalRoute(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
     navigateToTask: () -> Unit,
+    navigateToMyPage: () -> Unit,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
     viewModel: SignalViewModel = hiltViewModel(),
@@ -103,6 +104,7 @@ fun SignalRoute(
                 state = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
                 paddingValues = paddingValues,
+                onProfileClick = navigateToMyPage,
                 onSignalClick = viewModel::onSignalClick,
                 onDeleteSignal = viewModel::deleteSignal,
                 onRegisterTask = viewModel::registerTask,
@@ -123,6 +125,7 @@ private fun SignalScreen(
     state: SignalState,
     avatarUrl: String?,
     paddingValues: PaddingValues,
+    onProfileClick: () -> Unit,
     onSignalClick: (String) -> Unit,
     onDeleteSignal: (String) -> Unit,
     onRegisterTask: (String) -> Unit,
@@ -149,7 +152,7 @@ private fun SignalScreen(
             .padding(paddingValues),
     ) {
         MomensDefaultHeader(
-            onProfileClick = {},
+            onProfileClick = onProfileClick,
             avatarUrl = avatarUrl,
         )
 
@@ -205,6 +208,7 @@ private fun SignalScreenPreview() {
             state = SignalState.Fake,
             avatarUrl = null,
             paddingValues = PaddingValues(),
+            onProfileClick = {},
             onSignalClick = {},
             onDeleteSignal = {},
             onRegisterTask = {},
@@ -220,6 +224,7 @@ private fun SignalScreenEmptyPreview() {
             state = SignalState(),
             avatarUrl = null,
             paddingValues = PaddingValues(),
+            onProfileClick = {},
             onSignalClick = {},
             onDeleteSignal = {},
             onRegisterTask = {},

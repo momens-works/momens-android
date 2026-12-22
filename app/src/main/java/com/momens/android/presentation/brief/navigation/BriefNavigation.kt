@@ -26,11 +26,13 @@ fun NavController.navigateToBrief(
 fun NavGraphBuilder.briefNavGraph(
     paddingValues: PaddingValues,
     tabBarHeight: Dp,
+    navigateToMyPage: () -> Unit,
 ) {
     composable<Brief> {
         BriefRoute(
             paddingValues = paddingValues,
             tabBarHeight = tabBarHeight,
+            navigateToMyPage = navigateToMyPage
         )
     }
 }
