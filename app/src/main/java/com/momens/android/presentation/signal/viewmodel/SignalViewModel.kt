@@ -7,6 +7,7 @@ import com.momens.android.core.common.state.UiState
 import com.momens.android.core.local.project.ProjectManager
 import com.momens.android.core.util.successData
 import com.momens.android.data.signal.repository.SignalRepository
+import com.momens.android.presentation.signal.model.toUiModel
 import com.momens.android.presentation.signal.model.toUiModels
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
@@ -78,14 +79,14 @@ class SignalViewModel @Inject constructor(
 
     fun onSignalClick(signalId: String) {
         val currentData = _state.value.successData ?: return
-        if (currentData.evidencesBySignalId.containsKey(signalId)) return
+        if (currentData.detailsBySignalId.containsKey(signalId)) return
 
         viewModelScope.launch {
             signalRepository.getSignalDetail(signalId = signalId).onSuccess { detail ->
                 _state.updateSuccess { state ->
                     state.copy(
-                        evidencesBySignalId = state.evidencesBySignalId.toPersistentMap()
-                            .put(signalId, detail.evidence.toUiModels()),
+                        detailsBySignalId = state.detailsBySignalId.toPersistentMap()
+                            .put(signalId, detail.toUiModel()),
                     )
                 }
             }.onFailure {

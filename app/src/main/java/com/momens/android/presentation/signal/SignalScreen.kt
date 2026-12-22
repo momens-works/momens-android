@@ -36,7 +36,6 @@ import com.momens.android.presentation.signal.model.SignalCardUiModel
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
 import com.momens.android.presentation.signal.viewmodel.SignalViewModel
-import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun SignalRoute(
@@ -181,8 +180,7 @@ private fun SignalScreen(
 
     selectedSignal?.let { signal ->
         SignalDetailBottomSheet(
-            signal = signal,
-            evidences = state.evidencesBySignalId[signal.id] ?: persistentListOf(),
+            detail = state.detailsBySignalId[signal.id],
             onDismiss = { selectedSignal = null },
             onDeleteClick = {
                 onDeleteSignal(signal.id)
