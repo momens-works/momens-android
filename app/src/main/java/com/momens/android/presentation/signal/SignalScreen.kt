@@ -42,7 +42,6 @@ import kotlinx.collections.immutable.persistentListOf
 fun SignalRoute(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
-    navigateToTask: () -> Unit,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
     viewModel: SignalViewModel = hiltViewModel(),

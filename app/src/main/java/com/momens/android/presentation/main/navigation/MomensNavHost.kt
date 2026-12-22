@@ -38,7 +38,6 @@ fun MomensNavHost(
     ) {
         signalNavGraph(
             paddingValues = paddingValues,
-            navigateToTask = appState::navigateToTask,
             pendingSignalId = pendingSignalId,
             onPendingSignalConsumed = onPendingSignalConsumed,
             navigateToTaskDetail = { taskId ->
