@@ -14,7 +14,6 @@ data class SignalCardUiModel(
     val type: SignalTagType,
     val title: String,
     val impact: String,
-    val minsuSuggestion: String,
     val sources: ImmutableList<String> = persistentListOf(),
     val evidenceCount: Int? = null,
     val timeLabel: String? = null,
@@ -28,7 +27,6 @@ fun SignalSummaryModel.toUiModel(): SignalCardUiModel = SignalCardUiModel(
     type = type.toUiType(),
     title = title,
     impact = impact ?: "",
-    minsuSuggestion = minsuSuggestion ?: "",
 )
 
 fun SignalTypeModel.toUiType(): SignalTagType = when (this) {
