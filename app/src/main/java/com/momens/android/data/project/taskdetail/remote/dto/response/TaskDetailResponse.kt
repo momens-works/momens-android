@@ -40,4 +40,10 @@ data class TaskDetailResponse(
 
     @SerialName("next_action")
     val nextAction: String?,
+
+    @SerialName("can_delete")
+    val canDelete: Boolean = false,
+
+    @SerialName("version")
+    val version: Long? = null,
 )

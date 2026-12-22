@@ -18,7 +18,10 @@ import kotlinx.collections.immutable.persistentSetOf
 @Immutable
 data class TaskDetailState(
     val taskDetail: TaskDetailModel? = null,
-    val mutatingChecklistItemIds: ImmutableSet<String> = persistentSetOf()
+    val mutatingChecklistItemIds: ImmutableSet<String> = persistentSetOf(),
+    val isDeleteConfirmationVisible: Boolean = false,
+    val isDeleting: Boolean = false,
+    val deleteError: String? = null,
 ) {
     companion object {
         val Fake = TaskDetailState(
@@ -75,6 +78,8 @@ data class TaskDetailState(
                     ),
                 ),
                 nextAction = "민수가 추천해주는 다음행동이에용",
+                canDelete = true,
+                version = 1L,
             ),
         )
 
@@ -107,4 +112,5 @@ data class TaskDetailState(
 
 sealed interface TaskDetailSideEffect {
     data class ShowSnackbar(val message: String) : TaskDetailSideEffect
+    data object NavigateAfterDelete : TaskDetailSideEffect
 }

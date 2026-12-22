@@ -5,21 +5,34 @@ import com.momens.android.data.project.task.model.toDto
 import com.momens.android.data.project.task.remote.dto.response.TaskBoardResponse
 import com.momens.android.data.project.task.remote.dto.response.TaskCreateResponse
 import com.momens.android.data.project.taskdetail.remote.dto.response.TaskDetailResponse
+import com.momens.android.data.project.taskdetail.remote.service.TaskDetailService
 import com.momens.android.data.project.taskedit.model.TaskEditModel
 import com.momens.android.data.project.taskedit.model.toRequest
 import com.momens.android.presentation.project.model.TaskRole
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.taskedit.model.toEditTask
 import com.momens.android.presentation.project.taskedit.model.toTaskEditModel
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Retrofit
 import com.momens.android.data.project.task.model.toModel as toTaskModel
 import com.momens.android.data.project.taskdetail.model.toModel as toDetailModel
 import com.momens.android.presentation.project.task.model.toUiModel as toTaskUiModel
@@ -150,6 +163,57 @@ class TaskApiContractTest {
     @Test(expected = IllegalArgumentException::class)
     fun editRejectsUnsupportedRoles() {
         editModel(listOf("backend", "qa")).toRequest()
+    }
+
+    @Test
+    fun detailMapsDeletePermissionAndVersion() {
+        val fields = Json.parseToJsonElement(detailJson("[]")).jsonObject
+        val original = Json.decodeFromJsonElement<TaskDetailResponse>(fields).toDetailModel().toDetailUiModel()
+        assertFalse(original.canDelete)
+        assertNull(original.version)
+
+        val detailWithPermission = JsonObject(
+            fields + mapOf("can_delete" to JsonPrimitive(true), "version" to JsonPrimitive(4_294_967_296L)),
+        )
+        val detail = Json.decodeFromJsonElement<TaskDetailResponse>(detailWithPermission)
+            .toDetailModel()
+            .toDetailUiModel()
+        assertTrue(detail.canDelete)
+        assertEquals(4_294_967_296L, detail.version)
+    }
+
+    @Test
+    fun deleteUsesTaskPathAndOptionalVersionAndHandlesEmptySuccess() = runBlocking {
+        val requests = mutableListOf<Request>()
+        val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                requests.add(request)
+                val hasVersion = request.url.queryParameter("version") != null
+                Response.Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(if (hasVersion) 204 else 409)
+                    .message(if (hasVersion) "No Content" else "Conflict")
+                    .body("".toResponseBody())
+                    .build()
+            }
+            .build()
+        val service = Retrofit.Builder()
+            .baseUrl("https://example.invalid/")
+            .client(client)
+            .build()
+            .create(TaskDetailService::class.java)
+        val taskId = "27afd507-9c7f-4f0d-a2be-fcdab2477b19"
+
+        service.deleteTask(taskId = taskId, version = 4_294_967_296L)
+        val failure = runCatching { service.deleteTask(taskId = taskId, version = null) }.exceptionOrNull()
+
+        assertEquals("DELETE", requests.first().method)
+        assertEquals("/api/mobile/tasks/$taskId", requests.first().url.encodedPath)
+        assertEquals("4294967296", requests.first().url.queryParameter("version"))
+        assertNull(requests.last().url.encodedQuery)
+        assertEquals(409, (failure as? HttpException)?.code())
     }
 
     private fun editModel(roles: List<String>): TaskEditModel = TaskEditModel(

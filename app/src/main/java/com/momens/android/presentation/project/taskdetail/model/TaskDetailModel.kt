@@ -27,6 +27,8 @@ data class TaskDetailModel(
     val openQuestions: ImmutableList<TaskDetailQuestionModel>,
     val nextAction: String?,
     val roles: ImmutableList<TaskRole> = listOfNotNull(role).toImmutableList(),
+    val canDelete: Boolean = false,
+    val version: Long? = null,
 )
 
 private const val TITLE_MAX_LENGTH = 15
@@ -47,6 +49,8 @@ fun TaskDetailDataModel.toUiModel(): TaskDetailModel = TaskDetailModel(
     openQuestions = openQuestions.map { it.toUiModel() }.toImmutableList(),
     nextAction = nextAction?.limitLength(NEXT_ACTION_MAX_LENGTH),
     roles = roles.map { it.toUiType() }.toImmutableList(),
+    canDelete = canDelete,
+    version = version,
 )
 
 private fun TaskStatusModel.toUiType(): MomensStatusEditType = when (this) {

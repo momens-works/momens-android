@@ -17,6 +17,10 @@ class TaskDetailRemoteDataSourceImpl @Inject constructor(
         return taskDetailService.getTaskDetail(taskId = taskId)
     }
 
+    override suspend fun deleteTask(taskId: String, version: Long?) {
+        taskDetailService.deleteTask(taskId = taskId, version = version)
+    }
+
     override suspend fun updateChecklistItem(
         taskId: String,
         itemId: String,

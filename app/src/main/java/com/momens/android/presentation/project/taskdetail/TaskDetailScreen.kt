@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,14 +19,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.core.common.extension.collectSideEffect
 import com.momens.android.core.common.extension.rememberMinDurationUiState
 import com.momens.android.core.common.state.UiState
+import com.momens.android.core.designsystem.component.button.MomensCtaButton
 import com.momens.android.core.designsystem.component.header.MomensHeader
+import com.momens.android.core.designsystem.component.modal.MomensModal
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
+import com.momens.android.core.designsystem.component.type.MomensCtaType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
@@ -67,6 +72,8 @@ fun TaskDetailRoute(
                     SnackbarState(content = MomensSnackbarModel(title = it.message)),
                 )
             }
+
+            TaskDetailSideEffect.NavigateAfterDelete -> navigateUp()
         }
     }
 
@@ -82,6 +89,8 @@ fun TaskDetailRoute(
                 navigateUp = navigateUp,
                 onEditClick = { renderState.data.taskDetail?.let(navigateToTaskEdit) },
                 onCheck = viewModel::toggleChecklistItem,
+                onDeleteConfirmationVisibilityChange = viewModel::setDeleteConfirmationVisible,
+                onDeleteConfirm = viewModel::deleteTask,
             )
         }
 
@@ -96,6 +105,8 @@ private fun TaskDetailScreen(
     navigateUp: () -> Unit,
     onEditClick: () -> Unit,
     onCheck: (String, Boolean) -> Unit,
+    onDeleteConfirmationVisibilityChange: (Boolean) -> Unit,
+    onDeleteConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedFile by remember { mutableStateOf<TaskDetailFileModel?>(null) }
@@ -119,6 +130,35 @@ private fun TaskDetailScreen(
                 mutatingChecklistItemIds = state.mutatingChecklistItemIds,
                 onCheck = onCheck,
                 onFileClick = { selectedFile = it },
+                modifier = Modifier.weight(1f),
+            )
+
+            if (taskDetail.canDelete) {
+                MomensCtaButton(
+                    onClick = { onDeleteConfirmationVisibilityChange(true) },
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    type = MomensCtaType.DELETE,
+                    enabled = !state.isDeleting && state.mutatingChecklistItemIds.isEmpty(),
+                ) {
+                    Text(
+                        text = "태스크 삭제",
+                        color = MomensTheme.colors.gray400,
+                        style = MomensTheme.typography.bodyB16,
+                    )
+                }
+            }
+        }
+    }
+
+    if (state.isDeleteConfirmationVisible) {
+        val dismissDeleteConfirmation = { onDeleteConfirmationVisibilityChange(false) }
+        Dialog(onDismissRequest = dismissDeleteConfirmation) {
+            TaskDeleteConfirmationContent(
+                onDismiss = dismissDeleteConfirmation,
+                onConfirm = onDeleteConfirm,
+                isDeleting = state.isDeleting,
+                confirmEnabled = state.taskDetail?.canDelete == true,
+                errorMessage = state.deleteError,
             )
         }
     }
@@ -130,6 +170,28 @@ private fun TaskDetailScreen(
             onOpenSourceClick = { },
         )
     }
+}
+
+@Composable
+private fun TaskDeleteConfirmationContent(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+    isDeleting: Boolean = false,
+    confirmEnabled: Boolean = true,
+    errorMessage: String? = null,
+) {
+    MomensModal(
+        title = "태스크를 삭제하시겠어요?",
+        description = when {
+            isDeleting -> "태스크를 삭제하고 있어요."
+            errorMessage != null -> errorMessage
+            else -> "삭제한 태스크는 목록에서 사라져요."
+        },
+        onCancel = onDismiss,
+        onConfirm = onConfirm,
+        confirmEnabled = confirmEnabled && !isDeleting,
+        cancelEnabled = !isDeleting,
+    )
 }
 
 @Composable
@@ -219,7 +281,7 @@ private fun TaskDetailContent(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun TaskDetailScreenPreview() {
     MomensTheme {
@@ -229,6 +291,8 @@ private fun TaskDetailScreenPreview() {
             navigateUp = {},
             onEditClick = {},
             onCheck = { _, _ -> },
+            onDeleteConfirmationVisibilityChange = {},
+            onDeleteConfirm = {},
         )
     }
 }
@@ -243,6 +307,8 @@ private fun TaskDetailScreenEmptyPreview() {
             navigateUp = {},
             onEditClick = {},
             onCheck = { _, _ -> },
+            onDeleteConfirmationVisibilityChange = {},
+            onDeleteConfirm = {},
         )
     }
 }
@@ -257,6 +323,36 @@ private fun TaskDetailScreenEmptyFieldsPreview() {
             navigateUp = {},
             onEditClick = {},
             onCheck = { _, _ -> },
+            onDeleteConfirmationVisibilityChange = {},
+            onDeleteConfirm = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun TaskDeleteConfirmationPreview() {
+    MomensTheme {
+        TaskDeleteConfirmationContent(onDismiss = {}, onConfirm = {})
+    }
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun TaskDeleteInProgressPreview() {
+    MomensTheme {
+        TaskDeleteConfirmationContent(onDismiss = {}, onConfirm = {}, isDeleting = true)
+    }
+}
+
+@Preview(showBackground = true, widthDp = 320)
+@Composable
+private fun TaskDeleteErrorPreview() {
+    MomensTheme {
+        TaskDeleteConfirmationContent(
+            onDismiss = {},
+            onConfirm = {},
+            errorMessage = "태스크를 삭제하지 못했어요. 다시 시도해 주세요.",
         )
     }
 }

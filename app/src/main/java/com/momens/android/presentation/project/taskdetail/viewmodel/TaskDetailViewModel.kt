@@ -17,13 +17,14 @@ import com.momens.android.presentation.project.taskdetail.state.TaskDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,8 +37,8 @@ class TaskDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow<UiState<TaskDetailState>>(UiState.Loading)
     val state: StateFlow<UiState<TaskDetailState>> = _state.asStateFlow()
 
-    private val _sideEffect = MutableSharedFlow<TaskDetailSideEffect>()
-    val sideEffect = _sideEffect.asSharedFlow()
+    private val _sideEffect = Channel<TaskDetailSideEffect>(Channel.BUFFERED)
+    val sideEffect = _sideEffect.receiveAsFlow()
 
     fun loadTaskDetail() {
         viewModelScope.launch {
@@ -54,14 +55,57 @@ class TaskDetailViewModel @Inject constructor(
                     if (_state.value !is UiState.Success) {
                         _state.value = UiState.Failure
                     }
-                    _sideEffect.emit(TaskDetailSideEffect.ShowSnackbar(message = "태스크를 불러오지 못했습니다."))
+                    _sideEffect.send(TaskDetailSideEffect.ShowSnackbar(message = "태스크를 불러오지 못했습니다."))
+                }
+        }
+    }
+
+    fun setDeleteConfirmationVisible(visible: Boolean) {
+        _state.updateSuccess { current ->
+            if (current.isDeleting || (visible && current.taskDetail?.canDelete != true)) {
+                current
+            } else {
+                current.copy(isDeleteConfirmationVisible = visible, deleteError = null)
+            }
+        }
+    }
+
+    fun deleteTask() {
+        val current = _state.value.successData ?: return
+        val task = current.taskDetail ?: return
+        if (!current.isDeleteConfirmationVisible || current.isDeleting || !task.canDelete) return
+        if (current.mutatingChecklistItemIds.isNotEmpty()) return
+
+        _state.updateSuccess { it.copy(isDeleting = true, deleteError = null) }
+        viewModelScope.launch {
+            taskDetailRepository.deleteTask(taskId = taskId, version = task.version)
+                .onSuccess {
+                    _state.updateSuccess { it.copy(isDeleteConfirmationVisible = false) }
+                    _sideEffect.send(TaskDetailSideEffect.NavigateAfterDelete)
+                }
+                .onFailure { error ->
+                    val status = (error as? HttpException)?.code()
+                    if (status == 409) {
+                        _state.updateSuccess { it.copy(isDeleting = false, isDeleteConfirmationVisible = false) }
+                        loadTaskDetail()
+                        _sideEffect.send(
+                            TaskDetailSideEffect.ShowSnackbar("태스크가 변경됐어요. 내용을 확인한 뒤 다시 시도해 주세요."),
+                        )
+                    } else {
+                        val message = when (status) {
+                            403 -> "이 태스크를 삭제할 권한이 없어요."
+                            404 -> "이미 삭제됐거나 찾을 수 없는 태스크예요."
+                            else -> "태스크를 삭제하지 못했어요. 다시 시도해 주세요."
+                        }
+                        _state.updateSuccess { it.copy(isDeleting = false, deleteError = message) }
+                    }
                 }
         }
     }
 
     fun toggleChecklistItem(itemId: String, completed: Boolean) {
         val state = _state.value.successData ?: return
-        if (itemId in state.mutatingChecklistItemIds) return
+        if (state.isDeleting || itemId in state.mutatingChecklistItemIds) return
         val previousChecklist = state.taskDetail?.checklist ?: return
 
         _state.updateSuccess { current ->
@@ -123,7 +167,7 @@ class TaskDetailViewModel @Inject constructor(
                             ),
                         )
                     }
-                    _sideEffect.emit(TaskDetailSideEffect.ShowSnackbar(message = "완료 상태 변경에 실패했습니다."))
+                    _sideEffect.send(TaskDetailSideEffect.ShowSnackbar(message = "완료 상태 변경에 실패했습니다."))
                 }
             _state.updateSuccess { current ->
                 current.copy(mutatingChecklistItemIds = (current.mutatingChecklistItemIds - itemId).toPersistentSet())

@@ -15,6 +15,8 @@ data class TaskDetailModel(
     val materials: List<TaskMaterialModel>,
     val openQuestions: List<TaskOpenQuestionModel>,
     val nextAction: String?,
+    val canDelete: Boolean,
+    val version: Long?,
 )
 
 fun TaskDetailResponse.toModel(): TaskDetailModel = TaskDetailModel(
@@ -30,4 +32,6 @@ fun TaskDetailResponse.toModel(): TaskDetailModel = TaskDetailModel(
     materials = materials.map { it.toModel() },
     openQuestions = openQuestions.map { it.toModel() },
     nextAction = nextAction,
+    canDelete = canDelete,
+    version = version,
 )
