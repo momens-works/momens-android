@@ -2,14 +2,18 @@ package com.momens.android.presentation.signal.state
 
 import androidx.compose.runtime.Immutable
 import com.momens.android.core.designsystem.component.type.SignalTagType
+import com.momens.android.core.model.signal.SignalFilterType
 import com.momens.android.presentation.signal.model.SignalAccordionType
 import com.momens.android.presentation.signal.model.SignalCardUiModel
 import com.momens.android.presentation.signal.model.SignalDetailUiModel
 import com.momens.android.presentation.signal.model.SignalEvidenceUiModel
+import com.momens.android.presentation.signal.model.SignalSortType
+import com.momens.android.presentation.signal.model.SignalTabStatus
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 data class SignalState(
@@ -18,7 +22,17 @@ data class SignalState(
     val signals: ImmutableList<SignalCardUiModel> = persistentListOf(),
     val detailsBySignalId: ImmutableMap<String, SignalDetailUiModel> = persistentMapOf(),
     val selectedSignalId: String? = null,
+    val selectedTab: SignalTabStatus = SignalTabStatus.NEEDS_REVIEW,
+    val selectedFilterType: SignalFilterType = SignalFilterType.ALL,
+    val sortType: SignalSortType = SignalSortType.URGENCY,
 ) {
+    val visibleSignals: ImmutableList<SignalCardUiModel>
+        get() {
+            if (selectedTab == SignalTabStatus.REVIEWED) return persistentListOf()
+
+            return signals.filter { selectedFilterType.matches(it.type) }.toImmutableList()
+        }
+
     companion object {
         val Fake = SignalState(
             signals = persistentListOf(
@@ -121,6 +135,14 @@ data class SignalState(
             ),
         )
     }
+}
+
+private fun SignalFilterType.matches(type: SignalTagType): Boolean = when (this) {
+    SignalFilterType.ALL -> true
+    SignalFilterType.RISK -> type == SignalTagType.RISK
+    SignalFilterType.QUESTION -> type == SignalTagType.QUESTION
+    SignalFilterType.CHANGE -> type == SignalTagType.CHANGE
+    SignalFilterType.DECISION -> type == SignalTagType.DECISION
 }
 
 sealed interface SignalSideEffect {

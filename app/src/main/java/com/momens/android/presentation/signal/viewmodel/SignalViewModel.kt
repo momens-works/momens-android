@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.momens.android.core.common.extension.updateSuccess
 import com.momens.android.core.common.state.UiState
 import com.momens.android.core.local.project.ProjectManager
+import com.momens.android.core.model.signal.SignalFilterType
 import com.momens.android.core.util.successData
 import com.momens.android.data.signal.repository.SignalRepository
+import com.momens.android.presentation.signal.model.SignalSortType
+import com.momens.android.presentation.signal.model.SignalTabStatus
 import com.momens.android.presentation.signal.model.toUiModel
 import com.momens.android.presentation.signal.model.toUiModels
 import com.momens.android.presentation.signal.state.SignalSideEffect
@@ -101,6 +104,18 @@ class SignalViewModel @Inject constructor(
 
     fun onDetailDismiss() {
         _state.updateSuccess { it.copy(selectedSignalId = null) }
+    }
+
+    fun onTabClick(tab: SignalTabStatus) {
+        _state.updateSuccess { it.copy(selectedTab = tab) }
+    }
+
+    fun onFilterClick(filterType: SignalFilterType) {
+        _state.updateSuccess { it.copy(selectedFilterType = filterType) }
+    }
+
+    fun onSortSelect(sortType: SignalSortType) {
+        _state.updateSuccess { it.copy(sortType = sortType) }
     }
 
     fun deleteSignal(signalId: String) {
