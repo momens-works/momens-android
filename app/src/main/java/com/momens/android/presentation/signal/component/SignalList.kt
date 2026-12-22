@@ -1,11 +1,14 @@
 package com.momens.android.presentation.signal.component
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,30 +26,50 @@ fun SignalList(
     signals: ImmutableList<SignalCardUiModel>,
     onSignalClick: (SignalCardUiModel) -> Unit,
     modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    titleContent: @Composable () -> Unit = {},
+    stickyHeaderContent: @Composable () -> Unit = {},
+    emptyContent: @Composable () -> Unit = {},
 ) {
     LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(
-            top = 16.dp,
-            bottom = SIGNAL_LIST_BOTTOM_PADDING,
-        ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier.fillMaxWidth(),
+        state = state,
+        contentPadding = PaddingValues(bottom = SIGNAL_LIST_BOTTOM_PADDING),
     ) {
-        items(
-            items = signals,
-            key = { it.id },
-        ) { signal ->
-            SignalCard(
-                type = signal.type,
-                title = signal.title,
-                impact = signal.impact,
-                onClick = { onSignalClick(signal) },
-                sources = signal.sources,
-                evidenceCount = signal.evidenceCount,
-                timeLabel = signal.timeLabel,
-            )
+        item {
+            titleContent()
+        }
+
+        stickyHeader {
+            stickyHeaderContent()
+        }
+
+        if (signals.isEmpty()) {
+            item {
+                emptyContent()
+            }
+        } else {
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            items(
+                items = signals,
+                key = { it.id },
+            ) { signal ->
+                SignalCard(
+                    type = signal.type,
+                    title = signal.title,
+                    impact = signal.impact,
+                    onClick = { onSignalClick(signal) },
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 10.dp),
+                    sources = signal.sources,
+                    evidenceCount = signal.evidenceCount,
+                    timeLabel = signal.timeLabel,
+                )
+            }
         }
     }
 }
