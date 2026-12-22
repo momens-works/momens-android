@@ -3,15 +3,15 @@ package com.momens.android.presentation.signal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,12 +29,16 @@ import com.momens.android.core.designsystem.component.type.MomensSnackbarType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
+import com.momens.android.core.model.signal.SignalFilterType
 import com.momens.android.presentation.loading.LoadingScreen
 import com.momens.android.presentation.signal.component.SignalList
 import com.momens.android.presentation.signal.component.detail.SignalDetailBottomSheet
+import com.momens.android.presentation.signal.component.filter.SignalFilterHeader
+import com.momens.android.presentation.signal.model.SignalTabStatus
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
 import com.momens.android.presentation.signal.viewmodel.SignalViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun SignalRoute(
@@ -102,6 +106,8 @@ fun SignalRoute(
                 paddingValues = paddingValues,
                 onSignalClick = viewModel::onSignalClick,
                 onDetailDismiss = viewModel::onDetailDismiss,
+                onTabClick = viewModel::onTabClick,
+                onFilterClick = viewModel::onFilterClick,
                 onDeleteSignal = viewModel::deleteSignal,
                 onRegisterTask = viewModel::registerTask,
                 pendingSignalId = pendingSignalId,
@@ -113,9 +119,6 @@ fun SignalRoute(
     }
 }
 
-private const val EMPTY_STATE_TOP_WEIGHT = 80f
-private const val EMPTY_STATE_BOTTOM_WEIGHT = 270f
-
 @Composable
 private fun SignalScreen(
     state: SignalState,
@@ -123,12 +126,23 @@ private fun SignalScreen(
     paddingValues: PaddingValues,
     onSignalClick: (String) -> Unit,
     onDetailDismiss: () -> Unit,
+    onTabClick: (SignalTabStatus) -> Unit,
+    onFilterClick: (SignalFilterType) -> Unit,
     onDeleteSignal: (String) -> Unit,
     onRegisterTask: (String) -> Unit,
     modifier: Modifier = Modifier,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
 ) {
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
+    fun scrollToListStart() {
+        if (listState.firstVisibleItemIndex > 0) {
+            coroutineScope.launch { listState.scrollToItem(1) }
+        }
+    }
+
     LaunchedEffect(state.signals, pendingSignalId) {
         if (pendingSignalId == null) return@LaunchedEffect
 
@@ -149,28 +163,50 @@ private fun SignalScreen(
             avatarUrl = avatarUrl,
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        MomensPageTitle(
-            title = state.pageTitle,
-            subtitle = state.pageDescription,
-            modifier = Modifier
-                .padding(horizontal = 20.dp),
+        SignalList(
+            signals = state.visibleSignals,
+            onSignalClick = { onSignalClick(it.id) },
+            modifier = Modifier.weight(1f),
+            state = listState,
+            titleContent = {
+                MomensPageTitle(
+                    title = state.pageTitle,
+                    subtitle = state.pageDescription,
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 12.dp, bottom = 12.dp),
+                )
+            },
+            stickyHeaderContent = {
+                SignalFilterHeader(
+                    selectedTab = state.selectedTab,
+                    needsReviewCount = state.signals.size,
+                    reviewedCount = 0,
+                    sortType = state.sortType,
+                    selectedFilterType = state.selectedFilterType,
+                    onTabClick = {
+                        onTabClick(it)
+                        scrollToListStart()
+                    },
+                    onSortClick = {},
+                    onFilterClick = {
+                        onFilterClick(it)
+                        scrollToListStart()
+                    },
+                    modifier = Modifier.background(color = MomensTheme.colors.uiBg),
+                )
+            },
+            emptyContent = {
+                MomensEmptyView(
+                    text = if (state.signals.isEmpty()) {
+                        "시그널을 다 확인했어요."
+                    } else {
+                        "조건에 맞는 시그널이 없습니다."
+                    },
+                    modifier = Modifier.padding(top = 64.dp),
+                )
+            },
         )
-
-        if (state.signals.isEmpty()) {
-            Spacer(modifier = Modifier.weight(EMPTY_STATE_TOP_WEIGHT))
-
-            MomensEmptyView(text = "시그널을 다 확인했어요.")
-
-            Spacer(modifier = Modifier.weight(EMPTY_STATE_BOTTOM_WEIGHT))
-        } else {
-            SignalList(
-                signals = state.signals,
-                onSignalClick = { onSignalClick(it.id) },
-                modifier = Modifier.weight(1f),
-            )
-        }
     }
 
     state.selectedSignalId?.let { signalId ->
@@ -199,6 +235,8 @@ private fun SignalScreenPreview() {
             paddingValues = PaddingValues(),
             onSignalClick = {},
             onDetailDismiss = {},
+            onTabClick = {},
+            onFilterClick = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
@@ -215,6 +253,26 @@ private fun SignalScreenEmptyPreview() {
             paddingValues = PaddingValues(),
             onSignalClick = {},
             onDetailDismiss = {},
+            onTabClick = {},
+            onFilterClick = {},
+            onDeleteSignal = {},
+            onRegisterTask = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "필터 결과 없음")
+@Composable
+private fun SignalScreenFilteredEmptyPreview() {
+    MomensTheme {
+        SignalScreen(
+            state = SignalState.Fake.copy(selectedFilterType = SignalFilterType.QUESTION),
+            avatarUrl = null,
+            paddingValues = PaddingValues(),
+            onSignalClick = {},
+            onDetailDismiss = {},
+            onTabClick = {},
+            onFilterClick = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
