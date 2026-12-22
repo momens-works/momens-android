@@ -1,5 +1,6 @@
 package com.momens.android.presentation.mypage.component
 
+import android.R.attr.description
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,17 +20,19 @@ fun MyPageLogoutModal(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val (title, description) = if (isLoading) {
+        "로그아웃 중입니다." to "로그아웃 중입니다. 잠시만 기다려 주시기 바랍니다."
+    } else {
+        "로그아웃하시겠습니까?" to "로그아웃하면 이 기기에서 알림을 받을 수 없습니다."
+    }
+
     Dialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         MomensModal(
-            title = if (isLoading) "로그아웃 중입니다." else "로그아웃하시겠습니까?",
-            description = if (isLoading) {
-                "로그아웃 중입니다. 잠시만 기다려 주시기 바랍니다."
-            } else {
-                "로그아웃하면 이 기기에서 알림을 받을 수 없습니다."
-            },
+            title = title,
+            description = description,
             confirmText = "로그아웃",
             onCancel = onDismiss,
             onConfirm = onConfirm,

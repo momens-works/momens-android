@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
@@ -29,6 +30,7 @@ fun MomensCtaButton(
     modifier: Modifier = Modifier,
     type: MomensCtaType = MomensCtaType.DEFAULT,
     enabled: Boolean = true,
+    verticalPadding: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
     val backgroundColor = if (!enabled) {
@@ -53,7 +55,7 @@ fun MomensCtaButton(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(vertical = 16.dp),
+            .padding(vertical = verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
         content()

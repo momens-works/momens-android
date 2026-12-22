@@ -88,14 +88,13 @@ private fun MyPageScreen(
             .fillMaxSize()
             .background(color = MomensTheme.colors.uiBg)
             .padding(paddingValues),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         MomensHeader(
             text = "마이페이지",
             onBackClick = onBackClick,
             backgroundColor = MomensTheme.colors.uiBg,
         )
-
-        Spacer(modifier = Modifier.height(12.dp))
 
         Column(
             modifier = Modifier

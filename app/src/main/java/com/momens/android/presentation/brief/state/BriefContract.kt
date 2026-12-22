@@ -23,5 +23,9 @@ fun BriefModel.toUiState(
 ): BriefUiState = BriefUiState(
     project = project.toUiModel(),
     signalSummary = signalSummary.toUiModel(selectedFilterType = selectedFilterType),
-    priorities = priorities.map(BriefPriorityModel::toUiModel).toImmutableList(),
+    priorities = priorities
+        .sortedBy(BriefPriorityModel::rank)
+        .take(4)
+        .map(BriefPriorityModel::toUiModel)
+        .toImmutableList(),
 )
