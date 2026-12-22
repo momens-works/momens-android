@@ -28,7 +28,7 @@ import com.momens.android.core.designsystem.component.type.SignalTagType
 import com.momens.android.core.designsystem.effect.momensUiShadow
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.onboarding.extension.coachmarkTarget
-import com.momens.android.presentation.signal.component.SignalTab
+import com.momens.android.presentation.signal.component.filter.SignalTab
 
 @Composable
 fun OnboardingSignalContent(
