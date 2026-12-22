@@ -76,6 +76,7 @@ fun MomensModal(
                 onClick = onCancel,
                 modifier = Modifier.weight(1f),
                 type = MomensCtaType.CANCEL,
+                verticalPadding = 12.dp,
             ) {
                 Text(
                     text = cancelText,
@@ -88,6 +89,7 @@ fun MomensModal(
                 onClick = onConfirm,
                 modifier = Modifier.weight(1f),
                 type = MomensCtaType.DEFAULT,
+                verticalPadding = 12.dp,
             ) {
                 Text(
                     text = confirmText,
