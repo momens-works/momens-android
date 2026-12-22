@@ -7,6 +7,8 @@ interface TaskDetailRemoteDataSource {
 
     suspend fun getTaskDetail(taskId: String): TaskDetailResponse
 
+    suspend fun deleteTask(taskId: String, version: Long?)
+
     suspend fun updateChecklistItem(
         taskId: String,
         itemId: String,

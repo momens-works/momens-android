@@ -10,6 +10,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class TaskDetailRepositoryImpl @Inject constructor(
     private val taskDetailRemoteDataSource: TaskDetailRemoteDataSource,
@@ -24,6 +25,11 @@ class TaskDetailRepositoryImpl @Inject constructor(
         taskDetailRemoteDataSource.getTaskDetail(taskId = taskId).toModel().also {
             _cachedTaskDetail.value = it
         }
+    }
+
+    override suspend fun deleteTask(taskId: String, version: Long?): Result<Unit> = suspendRunCatching {
+        taskDetailRemoteDataSource.deleteTask(taskId = taskId, version = version)
+        _cachedTaskDetail.update { cachedDetail -> cachedDetail?.takeUnless { it.id == taskId } }
     }
 
     override suspend fun updateChecklistItem(

@@ -45,6 +45,7 @@ fun MomensModal(
     cancelText: String = "취소하기",
     confirmText: String = "삭제하기",
     isLoading: Boolean = false,
+    confirmEnabled: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -105,6 +106,7 @@ fun MomensModal(
                     onClick = onConfirm,
                     modifier = Modifier.weight(1f),
                     type = MomensCtaType.DEFAULT,
+                    enabled = confirmEnabled,
                 ) {
                     Text(
                         text = confirmText,

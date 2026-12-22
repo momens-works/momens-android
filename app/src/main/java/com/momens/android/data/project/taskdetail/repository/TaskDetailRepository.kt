@@ -10,6 +10,8 @@ interface TaskDetailRepository {
 
     suspend fun getTaskDetail(taskId: String): Result<TaskDetailModel>
 
+    suspend fun deleteTask(taskId: String, version: Long?): Result<Unit>
+
     suspend fun updateChecklistItem(
         taskId: String,
         itemId: String,
