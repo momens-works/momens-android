@@ -23,10 +23,14 @@ fun NavController.navigateToMyPage(
 
 fun NavGraphBuilder.myPageNavGraph(
     paddingValues: PaddingValues,
+    navigateUp: () -> Unit,
+    navigateToSignIn: () -> Unit,
 ) {
     composable<MyPage> {
         MyPageRoute(
             paddingValues = paddingValues,
+            navigateUp = navigateUp,
+            navigateToSignIn = navigateToSignIn,
         )
     }
 }

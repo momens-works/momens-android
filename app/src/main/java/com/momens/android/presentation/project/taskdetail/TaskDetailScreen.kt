@@ -189,8 +189,8 @@ private fun TaskDeleteConfirmationContent(
         },
         onCancel = onDismiss,
         onConfirm = onConfirm,
-        confirmEnabled = confirmEnabled && !isDeleting,
-        cancelEnabled = !isDeleting,
+        isLoading = isDeleting,
+        confirmEnabled = confirmEnabled,
     )
 }
 
