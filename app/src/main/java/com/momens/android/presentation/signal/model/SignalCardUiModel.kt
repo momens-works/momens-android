@@ -2,7 +2,6 @@ package com.momens.android.presentation.signal.model
 
 import androidx.compose.runtime.Immutable
 import com.momens.android.core.designsystem.component.type.SignalTagType
-import com.momens.android.data.signal.model.SignalDetailModel
 import com.momens.android.data.signal.model.SignalSummaryModel
 import com.momens.android.data.signal.model.SignalTypeModel
 import kotlinx.collections.immutable.ImmutableList
@@ -32,15 +31,7 @@ fun SignalSummaryModel.toUiModel(): SignalCardUiModel = SignalCardUiModel(
     minsuSuggestion = minsuSuggestion ?: "",
 )
 
-fun SignalDetailModel.toUiModel(): SignalCardUiModel = SignalCardUiModel(
-    id = id,
-    type = type.toUiType(),
-    title = title,
-    impact = impact ?: "",
-    minsuSuggestion = minsuSuggestion ?: "",
-)
-
-private fun SignalTypeModel.toUiType(): SignalTagType = when (this) {
+fun SignalTypeModel.toUiType(): SignalTagType = when (this) {
     SignalTypeModel.RISK -> SignalTagType.RISK
     SignalTypeModel.DECISION -> SignalTagType.DECISION
     SignalTypeModel.CHANGE -> SignalTagType.CHANGE
