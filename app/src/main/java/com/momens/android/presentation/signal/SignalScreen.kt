@@ -34,6 +34,8 @@ import com.momens.android.presentation.loading.LoadingScreen
 import com.momens.android.presentation.signal.component.SignalList
 import com.momens.android.presentation.signal.component.detail.SignalDetailBottomSheet
 import com.momens.android.presentation.signal.component.filter.SignalFilterHeader
+import com.momens.android.presentation.signal.component.filter.SignalSortBottomSheet
+import com.momens.android.presentation.signal.model.SignalSortType
 import com.momens.android.presentation.signal.model.SignalTabStatus
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
@@ -108,6 +110,7 @@ fun SignalRoute(
                 onDetailDismiss = viewModel::onDetailDismiss,
                 onTabClick = viewModel::onTabClick,
                 onFilterClick = viewModel::onFilterClick,
+                onSortSelect = viewModel::onSortSelect,
                 onDeleteSignal = viewModel::deleteSignal,
                 onRegisterTask = viewModel::registerTask,
                 pendingSignalId = pendingSignalId,
@@ -128,12 +131,14 @@ private fun SignalScreen(
     onDetailDismiss: () -> Unit,
     onTabClick: (SignalTabStatus) -> Unit,
     onFilterClick: (SignalFilterType) -> Unit,
+    onSortSelect: (SignalSortType) -> Unit,
     onDeleteSignal: (String) -> Unit,
     onRegisterTask: (String) -> Unit,
     modifier: Modifier = Modifier,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
 ) {
+    var isSortSheetVisible by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
 
@@ -188,7 +193,7 @@ private fun SignalScreen(
                         onTabClick(it)
                         scrollToListStart()
                     },
-                    onSortClick = {},
+                    onSortClick = { isSortSheetVisible = true },
                     onFilterClick = {
                         onFilterClick(it)
                         scrollToListStart()
@@ -206,6 +211,17 @@ private fun SignalScreen(
                     modifier = Modifier.padding(top = 64.dp),
                 )
             },
+        )
+    }
+
+    if (isSortSheetVisible) {
+        SignalSortBottomSheet(
+            selectedSortType = state.sortType,
+            onSortSelect = {
+                onSortSelect(it)
+                isSortSheetVisible = false
+            },
+            onDismiss = { isSortSheetVisible = false },
         )
     }
 
@@ -237,6 +253,7 @@ private fun SignalScreenPreview() {
             onDetailDismiss = {},
             onTabClick = {},
             onFilterClick = {},
+            onSortSelect = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
@@ -255,6 +272,7 @@ private fun SignalScreenEmptyPreview() {
             onDetailDismiss = {},
             onTabClick = {},
             onFilterClick = {},
+            onSortSelect = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
@@ -273,6 +291,7 @@ private fun SignalScreenFilteredEmptyPreview() {
             onDetailDismiss = {},
             onTabClick = {},
             onFilterClick = {},
+            onSortSelect = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
