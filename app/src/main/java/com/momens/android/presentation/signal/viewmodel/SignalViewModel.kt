@@ -79,6 +79,7 @@ class SignalViewModel @Inject constructor(
 
     fun onSignalClick(signalId: String) {
         val currentData = _state.value.successData ?: return
+        _state.updateSuccess { it.copy(selectedSignalId = signalId) }
         if (currentData.detailsBySignalId.containsKey(signalId)) return
 
         viewModelScope.launch {
@@ -90,9 +91,16 @@ class SignalViewModel @Inject constructor(
                     )
                 }
             }.onFailure {
+                if (_state.value.successData?.selectedSignalId != signalId) return@onFailure
+
+                onDetailDismiss()
                 _sideEffect.emit(SignalSideEffect.ShowSnackbar(message = "시그널 상세를 불러오지 못했습니다."))
             }
         }
+    }
+
+    fun onDetailDismiss() {
+        _state.updateSuccess { it.copy(selectedSignalId = null) }
     }
 
     fun deleteSignal(signalId: String) {

@@ -17,6 +17,7 @@ data class SignalState(
     val pageDescription: String = "프로젝트의 의사결정에 영향을 줄 수 있는 변화입니다.",
     val signals: ImmutableList<SignalCardUiModel> = persistentListOf(),
     val detailsBySignalId: ImmutableMap<String, SignalDetailUiModel> = persistentMapOf(),
+    val selectedSignalId: String? = null,
 ) {
     companion object {
         val Fake = SignalState(

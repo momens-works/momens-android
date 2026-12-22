@@ -32,7 +32,6 @@ import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.loading.LoadingScreen
 import com.momens.android.presentation.signal.component.SignalList
 import com.momens.android.presentation.signal.component.detail.SignalDetailBottomSheet
-import com.momens.android.presentation.signal.model.SignalCardUiModel
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
 import com.momens.android.presentation.signal.viewmodel.SignalViewModel
@@ -102,6 +101,7 @@ fun SignalRoute(
                 avatarUrl = projectContext.avatarUrl,
                 paddingValues = paddingValues,
                 onSignalClick = viewModel::onSignalClick,
+                onDetailDismiss = viewModel::onDetailDismiss,
                 onDeleteSignal = viewModel::deleteSignal,
                 onRegisterTask = viewModel::registerTask,
                 pendingSignalId = pendingSignalId,
@@ -122,20 +122,18 @@ private fun SignalScreen(
     avatarUrl: String?,
     paddingValues: PaddingValues,
     onSignalClick: (String) -> Unit,
+    onDetailDismiss: () -> Unit,
     onDeleteSignal: (String) -> Unit,
     onRegisterTask: (String) -> Unit,
     modifier: Modifier = Modifier,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
 ) {
-    var selectedSignal by remember { mutableStateOf<SignalCardUiModel?>(null) }
-
     LaunchedEffect(state.signals, pendingSignalId) {
         if (pendingSignalId == null) return@LaunchedEffect
 
         val target = state.signals.find { it.id == pendingSignalId } ?: return@LaunchedEffect
 
-        selectedSignal = target
         onSignalClick(target.id)
         onPendingSignalConsumed()
     }
@@ -169,26 +167,23 @@ private fun SignalScreen(
         } else {
             SignalList(
                 signals = state.signals,
-                onSignalClick = {
-                    selectedSignal = it
-                    onSignalClick(it.id)
-                },
+                onSignalClick = { onSignalClick(it.id) },
                 modifier = Modifier.weight(1f),
             )
         }
     }
 
-    selectedSignal?.let { signal ->
+    state.selectedSignalId?.let { signalId ->
         SignalDetailBottomSheet(
-            detail = state.detailsBySignalId[signal.id],
-            onDismiss = { selectedSignal = null },
+            detail = state.detailsBySignalId[signalId],
+            onDismiss = onDetailDismiss,
             onDeleteClick = {
-                onDeleteSignal(signal.id)
-                selectedSignal = null
+                onDeleteSignal(signalId)
+                onDetailDismiss()
             },
             onRegisterTaskClick = {
-                onRegisterTask(signal.id)
-                selectedSignal = null
+                onRegisterTask(signalId)
+                onDetailDismiss()
             },
         )
     }
@@ -203,6 +198,7 @@ private fun SignalScreenPreview() {
             avatarUrl = null,
             paddingValues = PaddingValues(),
             onSignalClick = {},
+            onDetailDismiss = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
@@ -218,6 +214,7 @@ private fun SignalScreenEmptyPreview() {
             avatarUrl = null,
             paddingValues = PaddingValues(),
             onSignalClick = {},
+            onDetailDismiss = {},
             onDeleteSignal = {},
             onRegisterTask = {},
         )
