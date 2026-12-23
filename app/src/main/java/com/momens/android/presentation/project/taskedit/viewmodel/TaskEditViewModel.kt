@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
@@ -52,8 +53,7 @@ class TaskEditViewModel @Inject constructor(
     private val taskId: String = savedStateHandle.toRoute<TaskEdit>().taskId
     private val cachedTask = taskDetailRepository.cachedTaskDetail.value
         ?.takeIf { it.id == taskId }
-        ?.toUiModel()
-        ?.toEditTask()
+        ?.let { it.toUiModel().toEditTask(title = it.title, purpose = it.purpose, dueDate = it.dueDate) }
 
     private val _state = MutableStateFlow<UiState<TaskEditState>>(
         if (cachedTask != null) {
@@ -77,7 +77,11 @@ class TaskEditViewModel @Inject constructor(
                 .onSuccess { detail ->
                     _state.value = UiState.Success(
                         TaskEditState(
-                            task = detail.toUiModel().toEditTask(),
+                            task = detail.toUiModel().toEditTask(
+                                title = detail.title,
+                                purpose = detail.purpose,
+                                dueDate = detail.dueDate,
+                            ),
                             assignees = persistentListOf(),
                         ),
                     )
@@ -90,12 +94,44 @@ class TaskEditViewModel @Inject constructor(
     }
 
     fun changeRole(role: TaskRole) {
+        val currentRoles = _state.value.successData?.task?.originalRoles ?: return
+
+        if (currentRoles.singleOrNull() == role) {
+            viewModelScope.launch {
+                _sideEffect.emit(
+                    TaskEditSideEffect.ShowSnackBar(
+                        message = "역할은 1개 이상 선택해야 합니다.",
+                    ),
+                )
+            }
+            return
+        }
+
         _state.updateSuccess { taskEditState ->
-            taskEditState.copy(task = taskEditState.task.copy(role = role))
+            val roles = taskEditState.task.originalRoles
+            val newRoles = if (role in roles) {
+                roles - role
+            } else {
+                (roles + role).sortedBy { it.ordinal }
+            }
+            taskEditState.copy(task = taskEditState.task.copy(originalRoles = newRoles.toImmutableList()))
         }
     }
 
     fun changePriority(priority: ImportantLevel) {
+        val currentPriority = _state.value.successData?.task?.priority ?: return
+
+        if (currentPriority == priority) {
+            viewModelScope.launch {
+                _sideEffect.emit(
+                    TaskEditSideEffect.ShowSnackBar(
+                        message = "우선순위는 1개 이상 선택해야 합니다.",
+                    ),
+                )
+            }
+            return
+        }
+
         _state.updateSuccess { taskEditState ->
             taskEditState.copy(task = taskEditState.task.copy(priority = priority))
         }
@@ -104,6 +140,12 @@ class TaskEditViewModel @Inject constructor(
     fun changeStatus(status: MomensStatusEditType) {
         _state.updateSuccess { taskEditState ->
             taskEditState.copy(task = taskEditState.task.copy(status = status))
+        }
+    }
+
+    fun changeDueDate(dueDate: LocalDate?) {
+        _state.updateSuccess { taskEditState ->
+            taskEditState.copy(task = taskEditState.task.copy(dueDate = dueDate))
         }
     }
 
@@ -185,12 +227,8 @@ class TaskEditViewModel @Inject constructor(
         }
     }
 
-    fun updateAssignee(assignee: Assignee) {
+    fun updateAssignee(assignee: Assignee?) {
         _state.updateSuccess { it.copy(task = it.task.copy(assignee = assignee)) }
-    }
-
-    fun removeAssignee() {
-        _state.updateSuccess { it.copy(task = it.task.copy(assignee = null)) }
     }
 
     fun getAssignees(search: String) {

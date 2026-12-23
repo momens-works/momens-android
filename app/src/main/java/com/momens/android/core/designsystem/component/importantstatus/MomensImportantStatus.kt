@@ -33,6 +33,7 @@ fun MomensImportantStatus(
         ImportantTone.BLUE -> level.blueIcon
         ImportantTone.WHITE -> level.grayIcon
     }
+
     Row(
         modifier = modifier
             .background(
@@ -69,6 +70,7 @@ fun MomensImportantStatus(
         )
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable

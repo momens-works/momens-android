@@ -27,7 +27,7 @@ data class TaskDetailState(
                 projectId = "30d9e9fe-f43b-4097-a88e-dc19f0a5b025",
                 title = "일이삼사오육칠팔일이삼사오",
                 status = MomensStatusEditType.TODO,
-                role = TaskRole.PM,
+                roles = persistentListOf(TaskRole.PM),
                 assignee = TaskDetailAssigneeModel(
                     id = "b9b1...e7",
                     name = "김민지",
@@ -84,7 +84,7 @@ data class TaskDetailState(
                 projectId = "30d9e9fe-f43b-4097-a88e-dc19f0a5b025",
                 title = "",
                 status = MomensStatusEditType.TODO,
-                role = TaskRole.PM,
+                roles = persistentListOf(TaskRole.PM),
                 assignee = TaskDetailAssigneeModel(
                     id = "b9b1...e7",
                     name = "김민지",

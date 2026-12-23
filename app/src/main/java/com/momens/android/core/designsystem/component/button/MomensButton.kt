@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
@@ -25,6 +26,7 @@ fun MomensButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isCheckVisible: Boolean = false,
     isSelected: Boolean = false,
     type: MomensButtonType? = null,
 ) {
@@ -50,9 +52,19 @@ fun MomensButton(
                 horizontal = 10.dp,
                 vertical = 4.dp,
             ),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (isCheckVisible) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(end = 2.dp)
+                        .size(18.dp),
+                    tint = contentColor,
+                )
+            }
+
             Text(
                 text = text,
                 color = contentColor,
@@ -63,7 +75,9 @@ fun MomensButton(
                 Icon(
                     painter = painterResource(id = trailingIcon.iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(trailingIcon.size),
+                    modifier = Modifier
+                        .padding(start = trailingIcon.spacing)
+                        .size(trailingIcon.size),
                     tint = trailingIcon.tint?.invoke() ?: contentColor,
                 )
             }
@@ -81,6 +95,7 @@ private fun MomensButtonPreview() {
         ) {
             MomensButton(text = "버튼", onClick = {})
             MomensButton(text = "선택", isSelected = true, onClick = {})
+            MomensButton(text = "선택", isCheckVisible = true, isSelected = true, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.GRAY, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.PRIMARY, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.BLACK, onClick = {})
@@ -88,6 +103,8 @@ private fun MomensButtonPreview() {
             MomensButton(text = "버튼", type = MomensButtonType.WHITE_DROPDOWN, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.PRIMARY_DROPDOWN, onClick = {})
             MomensButton(text = "버튼", type = MomensButtonType.GRAY_DELETE, onClick = {})
+            MomensButton(text = "버튼", type = MomensButtonType.WHITE_EDIT, onClick = {})
+            MomensButton(text = "버튼", type = MomensButtonType.WHITE_EDIT_EMPTY, onClick = {})
         }
     }
 }

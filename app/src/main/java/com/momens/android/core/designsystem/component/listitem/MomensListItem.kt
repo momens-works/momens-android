@@ -1,4 +1,4 @@
-package com.momens.android.presentation.project.taskedit.component
+package com.momens.android.core.designsystem.component.listitem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
@@ -27,62 +26,41 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
-import com.momens.android.core.designsystem.component.button.MomensButton
-import com.momens.android.core.designsystem.component.type.MomensButtonType
+import com.momens.android.core.designsystem.component.type.MomensListItemType
 import com.momens.android.core.designsystem.theme.MomensTheme
 
 @Composable
-fun TaskEditPeopleListItem(
+fun MomensListItem(
     text: String,
-    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isSelected: Boolean = false,
     profileImageUrl: String? = null,
-    onClick: () -> Unit = {},
+    type: MomensListItemType = MomensListItemType.DEFAULT,
+    onListClick: () -> Unit = {},
 ) {
-    val backgroundColor =
-        if (isSelected) MomensTheme.colors.primary10 else MomensTheme.colors.white
-    val iconBackgroundColor =
-        if (isSelected) MomensTheme.colors.white else MomensTheme.colors.primary10
-
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .noRippleClickable(onClick = onClick)
-            .background(
-                color = backgroundColor,
-                shape = RoundedCornerShape(8.dp),
-            )
+            .noRippleClickable(onClick = onListClick)
+            .clip(shape = RoundedCornerShape(8.dp))
+            .background(color = type.backgroundColor())
             .padding(horizontal = 10.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PeopleIcon(
-            backgroundColor = iconBackgroundColor,
-            imageUrl = profileImageUrl,
-        )
+        PeopleIcon(imageUrl = profileImageUrl)
 
         Spacer(modifier = Modifier.width(10.dp))
 
         Text(
             text = text,
             modifier = Modifier.weight(1f),
-            color = MomensTheme.colors.black,
+            color = type.textColor(),
             style = MomensTheme.typography.bodyB14,
         )
-
-        if (isSelected) {
-            MomensButton(
-                text = "삭제",
-                onClick = onDeleteClick,
-                type = MomensButtonType.WHITE,
-            )
-        }
     }
 }
 
 @Composable
 private fun PeopleIcon(
-    backgroundColor: Color,
     imageUrl: String?,
     modifier: Modifier = Modifier,
 ) {
@@ -90,7 +68,7 @@ private fun PeopleIcon(
         modifier = modifier
             .size(34.dp)
             .background(
-                color = backgroundColor,
+                color = MomensTheme.colors.primary10,
                 shape = CircleShape,
             ),
         contentAlignment = Alignment.Center,
@@ -117,28 +95,21 @@ private fun PeopleIcon(
 
 @Preview(widthDp = 320)
 @Composable
-private fun TaskEditPeopleListItemPreview() {
+private fun MomensListItemPreview() {
     MomensTheme {
         Column(verticalArrangement = Arrangement.spacedBy(17.dp)) {
-            TaskEditPeopleListItem(
+            MomensListItem(
                 text = "강채원",
-                onClick = {},
-                onDeleteClick = {},
-                isSelected = true,
                 profileImageUrl = "https://lh3.googleusercontent.com/a/example",
             )
 
-            TaskEditPeopleListItem(
+            MomensListItem(
                 text = "강채원",
-                onClick = {},
-                onDeleteClick = {},
-                isSelected = false,
             )
 
-            TaskEditPeopleListItem(
+            MomensListItem(
                 text = "강채원",
-                onClick = {},
-                onDeleteClick = {},
+                type = MomensListItemType.ASSIGNED,
             )
         }
     }

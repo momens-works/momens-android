@@ -26,6 +26,9 @@ data class TaskDetailResponse(
     @SerialName("priority")
     val priority: TaskPriorityDto,
 
+    @SerialName("due_date")
+    val dueDate: String? = null,
+
     @SerialName("purpose")
     val purpose: String?,
 
