@@ -30,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.momens.android.core.common.extension.addFocusCleaner
 import com.momens.android.core.common.extension.advancedImePadding
 import com.momens.android.core.common.state.UiState
+import com.momens.android.core.designsystem.component.calendar.CalendarSelection
+import com.momens.android.core.designsystem.component.calendar.CalendarSelectionMode
 import com.momens.android.core.designsystem.component.header.MomensHeader
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.type.ImportantLevel
@@ -38,6 +40,7 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.loading.LoadingScreen
+import com.momens.android.core.designsystem.component.calendar.bottomsheet.DueDateBottomSheet
 import com.momens.android.presentation.project.model.Assignee
 import com.momens.android.presentation.project.model.TaskRole
 import com.momens.android.presentation.project.taskedit.component.TaskEditCompleteSectionHeader
@@ -45,7 +48,6 @@ import com.momens.android.presentation.project.taskedit.component.TaskEditOption
 import com.momens.android.presentation.project.taskedit.component.TaskEditPurposeSection
 import com.momens.android.presentation.project.taskedit.component.TaskEditTitleSection
 import com.momens.android.presentation.project.taskedit.component.assignee.TaskEditAssigneeBottomSheet
-import com.momens.android.presentation.project.taskedit.component.duedate.TaskEditDueDateBottomSheet
 import com.momens.android.presentation.project.taskedit.component.rememberDragDropState
 import com.momens.android.presentation.project.taskedit.component.status.TaskEditStatusBottomSheet
 import com.momens.android.presentation.project.taskedit.component.taskEditChecklistItems
@@ -306,10 +308,12 @@ private fun TaskEditScreen(
     }
 
     if (isDueDateOpen) {
-        TaskEditDueDateBottomSheet(
-            originalDate = task.dueDate,
-            onDueDateChange = {
-                onDueDateChange(it)
+        DueDateBottomSheet(
+            title = "마감일 수정",
+            selectionMode = CalendarSelectionMode.SINGLE,
+            originalSelection = task.dueDate?.let { CalendarSelection.Single(it) } ?: CalendarSelection.None,
+            onSelectionConfirm = { selection ->
+                onDueDateChange((selection as? CalendarSelection.Single)?.date)
                 isDueDateOpen = false
             },
             onDismiss = { isDueDateOpen = false },
