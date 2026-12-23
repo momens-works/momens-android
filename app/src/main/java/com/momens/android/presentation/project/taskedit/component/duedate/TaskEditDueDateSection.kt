@@ -33,10 +33,7 @@ fun TaskEditDueDateSection(
 ) {
     var yearMonth by remember(originalDate) { mutableStateOf(YearMonth.from(originalDate ?: LocalDate.now())) }
     var selection by remember { mutableStateOf<CalendarSelection>(CalendarSelection.None) }
-    var isUnassigned by remember(originalDate) { mutableStateOf(false) }
-    val currentDate = originalDate.takeUnless { isUnassigned }
     val selectedDate = (selection as? CalendarSelection.Single)?.date
-    val newDate = selectedDate ?: currentDate
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -52,39 +49,31 @@ fun TaskEditDueDateSection(
             yearMonth = yearMonth,
             selectionMode = CalendarSelectionMode.SINGLE,
             selection = selection,
-            onSelectionChange = {
-                selection = it
-                isUnassigned = false
-            },
+            onSelectionChange = { selection = it },
             onMonthChange = { yearMonth = it },
-            originalDate = currentDate,
+            originalDate = originalDate,
             modifier = Modifier.padding(bottom = 32.dp),
         )
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (selectedDate != null) {
-                MomensCtaButton(
-                    onClick = {
-                        selection = CalendarSelection.None
-                        isUnassigned = true
-                    },
-                    modifier = Modifier.weight(1f),
-                    type = MomensCtaType.CANCEL,
-                ) {
-                    Text(
-                        text = "미지정",
-                        color = MomensTheme.colors.white,
-                        style = MomensTheme.typography.bodyB16,
-                    )
-                }
+            MomensCtaButton(
+                onClick = { onDueDateChange(null) },
+                modifier = Modifier.weight(1f),
+                type = MomensCtaType.CANCEL,
+            ) {
+                Text(
+                    text = "미지정",
+                    color = MomensTheme.colors.white,
+                    style = MomensTheme.typography.bodyB16,
+                )
             }
 
             MomensCtaButton(
-                onClick = { onDueDateChange(newDate) },
+                onClick = { onDueDateChange(selectedDate) },
                 modifier = Modifier.weight(1f),
-                enabled = newDate != originalDate,
+                enabled = selectedDate != null && selectedDate != originalDate,
             ) {
                 Text(
                     text = "수정하기",
