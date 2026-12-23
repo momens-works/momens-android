@@ -8,13 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,16 +18,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.room.util.TableInfo
-import com.momens.android.R
 import com.momens.android.core.common.extension.noRippleClickable
 import com.momens.android.core.common.extension.toMonthDay
 import com.momens.android.core.designsystem.component.button.MomensButton
+import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.importantstatus.MomensImportantStatus
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.ImportantTone
@@ -113,9 +104,12 @@ fun TaskEditOptionSection(
 
                         MomensImportantStatus(
                             level = priority,
-                            tone = if (isSelectedPriority) {ImportantTone.BLUE}
-                            else {ImportantTone.WHITE},
-                            modifier = Modifier.noRippleClickable(onClick = {onPrioritySelect(priority)}),
+                            tone = if (isSelectedPriority) {
+                                ImportantTone.BLUE
+                            } else {
+                                ImportantTone.WHITE
+                            },
+                            modifier = Modifier.noRippleClickable(onClick = { onPrioritySelect(priority) }),
                             showCheck = isSelectedPriority,
                         )
                     }
@@ -143,15 +137,14 @@ fun TaskEditOptionSection(
                     text = "미지정",
                     onClick = onAssigneeClick,
                     type = MomensButtonType.WHITE_EDIT_EMPTY,
-                    modifier = Modifier
+                    modifier = Modifier,
                 )
-            }
-            else {
+            } else {
                 MomensButton(
                     text = assigneeName,
                     onClick = onAssigneeClick,
                     type = MomensButtonType.WHITE_EDIT,
-                    modifier = Modifier
+                    modifier = Modifier,
                 )
             }
         }
@@ -165,10 +158,10 @@ fun TaskEditOptionSection(
 
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             Text(
-                text = dueDate?.toMonthDay() ?: "미지정",
+                text = dueDate?.toMonthDay() ?: "마감일 선택",
                 style = MomensTheme.typography.bodyM14,
                 color = MomensTheme.colors.gray300,
                 modifier = Modifier
@@ -176,9 +169,8 @@ fun TaskEditOptionSection(
                     .padding(vertical = 6.dp),
             )
 
-            HorizontalDivider(
-                modifier = Modifier.fillMaxWidth(),
-                thickness = 1.dp,
+            MomensDivider(
+                height = 1.dp,
                 color = MomensTheme.colors.gray300,
             )
         }
@@ -193,13 +185,13 @@ private fun TaskEditOptionSectionPreview() {
         var selectedPriority by remember { mutableStateOf(ImportantLevel.MEDIUM) }
 
         Box(
-            modifier = Modifier.padding(40.dp)
-        ){
+            modifier = Modifier.padding(40.dp),
+        ) {
             TaskEditOptionSection(
                 modifier = Modifier,
                 selectedRoles = selectedRoles,
                 onRoleSelect = { role ->
-                    if (role in selectedRoles) {
+                    selectedRoles = if (role in selectedRoles) {
                         selectedRoles.remove(role)
                     } else {
                         selectedRoles.add(role).sortedBy { it.ordinal }.toPersistentList()
