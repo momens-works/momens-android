@@ -24,6 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.core.designsystem.component.bottomsheet.MomensBottomSheet
@@ -35,27 +39,29 @@ import com.momens.android.core.designsystem.component.snackbar.MomensSnackbar
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.ImportantTone
-import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.task.model.MomensTaskButtonType
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskBottomSheet(
     isCreatingTask: Boolean,
     errorMessage: String?,
+    selectedRoles: ImmutableSet<MomensTaskButtonType>,
+    onRoleClick: (MomensTaskButtonType) -> Unit,
     onDismiss: () -> Unit,
-    onRegisterClick: (title: String, role: MomensTaskButtonType, priority: ImportantLevel) -> Unit,
+    onRegisterClick: (title: String, priority: ImportantLevel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val titleState = rememberTextFieldState()
-    var selectedRole by remember { mutableStateOf<MomensTaskButtonType?>(null) }
     var selectedPriority by remember { mutableStateOf<ImportantLevel?>(null) }
     val roles = MomensTaskButtonType.entries
     val priorities = ImportantLevel.entries
 
     val isButtonEnabled = titleState.text.isNotBlank() &&
-        selectedRole != null && selectedPriority != null && !isCreatingTask
+        selectedRoles.isNotEmpty() && selectedPriority != null && !isCreatingTask
 
     MomensBottomSheet(
         onDismiss = onDismiss,
@@ -98,7 +104,7 @@ fun TaskBottomSheet(
                 MomensCountInput(
                     state = titleState,
                     placeholder = "Title",
-                    maxLength = 15,
+                    maxLength = 70,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
             }
@@ -123,13 +129,16 @@ fun TaskBottomSheet(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    roles.forEach { role ->
-                        val isSelected = selectedRole == role
+                    roles.forEach { taskRole ->
+                        val isSelected = taskRole in selectedRoles
                         MomensButton(
-                            text = role.text,
-                            onClick = { selectedRole = role },
-                            type = if (isSelected) MomensButtonType.PRIMARY
-                            else MomensButtonType.GRAY,
+                            text = taskRole.text,
+                            onClick = { onRoleClick(taskRole) },
+                            modifier = Modifier.semantics {
+                                role = Role.Checkbox
+                                toggleableState = ToggleableState(isSelected)
+                            },
+                            isSelected = isSelected,
                         )
                     }
                 }
@@ -187,7 +196,6 @@ fun TaskBottomSheet(
                     onClick = {
                         onRegisterClick(
                             titleState.text.toString(),
-                            requireNotNull(selectedRole),
                             requireNotNull(selectedPriority),
                         )
                     },
@@ -222,8 +230,10 @@ private fun TaskBottomSheetPreview() {
             TaskBottomSheet(
                 isCreatingTask = false,
                 errorMessage = null,
+                selectedRoles = persistentSetOf(MomensTaskButtonType.DESIGN, MomensTaskButtonType.FRONTEND),
+                onRoleClick = {},
                 onDismiss = {},
-                onRegisterClick = { _, _, _ -> },
+                onRegisterClick = { _, _ -> },
             )
         }
     }
@@ -238,8 +248,10 @@ private fun TaskBottomSheetErrorPreview() {
             TaskBottomSheet(
                 isCreatingTask = false,
                 errorMessage = "태스크 등록에 실패했습니다",
+                selectedRoles = persistentSetOf(),
+                onRoleClick = {},
                 onDismiss = {},
-                onRegisterClick = { _, _, _ -> },
+                onRegisterClick = { _, _ -> },
             )
         }
     }
@@ -254,8 +266,10 @@ private fun TaskBottomSheetCreatingPreview() {
             TaskBottomSheet(
                 isCreatingTask = true,
                 errorMessage = null,
+                selectedRoles = persistentSetOf(MomensTaskButtonType.DESIGN, MomensTaskButtonType.FRONTEND),
+                onRoleClick = {},
                 onDismiss = {},
-                onRegisterClick = { _, _, _ -> },
+                onRegisterClick = { _, _ -> },
             )
         }
     }
