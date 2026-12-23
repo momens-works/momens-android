@@ -28,7 +28,7 @@ fun MomensCalendarBottomSheet(
         onDismiss = onDismiss,
         modifier = modifier,
     ) {
-        DueDateSection(
+        MomensCalendarSection(
             title = title,
             selectionMode = selectionMode,
             originalSelection = originalSelection,
