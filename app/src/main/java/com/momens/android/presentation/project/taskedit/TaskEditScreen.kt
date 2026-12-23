@@ -32,6 +32,7 @@ import com.momens.android.core.common.extension.advancedImePadding
 import com.momens.android.core.common.state.UiState
 import com.momens.android.core.designsystem.component.calendar.CalendarSelection
 import com.momens.android.core.designsystem.component.calendar.CalendarSelectionMode
+import com.momens.android.core.designsystem.component.calendar.bottomsheet.MomensCalendarBottomSheet
 import com.momens.android.core.designsystem.component.header.MomensHeader
 import com.momens.android.core.designsystem.component.snackbar.model.MomensSnackbarModel
 import com.momens.android.core.designsystem.component.type.ImportantLevel
@@ -40,7 +41,6 @@ import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.core.designsystem.trigger.LocalGlobalUiEventTrigger
 import com.momens.android.core.designsystem.trigger.SnackbarState
 import com.momens.android.presentation.loading.LoadingScreen
-import com.momens.android.core.designsystem.component.calendar.bottomsheet.DueDateBottomSheet
 import com.momens.android.presentation.project.model.Assignee
 import com.momens.android.presentation.project.model.TaskRole
 import com.momens.android.presentation.project.taskedit.component.TaskEditCompleteSectionHeader
@@ -308,7 +308,7 @@ private fun TaskEditScreen(
     }
 
     if (isDueDateOpen) {
-        DueDateBottomSheet(
+        MomensCalendarBottomSheet(
             title = "마감일 수정",
             selectionMode = CalendarSelectionMode.SINGLE,
             originalSelection = task.dueDate?.let { CalendarSelection.Single(it) } ?: CalendarSelection.None,
