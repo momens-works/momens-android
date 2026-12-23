@@ -49,7 +49,9 @@ import com.momens.android.presentation.project.taskedit.component.duedate.TaskEd
 import com.momens.android.presentation.project.taskedit.component.rememberDragDropState
 import com.momens.android.presentation.project.taskedit.component.status.TaskEditStatusBottomSheet
 import com.momens.android.presentation.project.taskedit.component.taskEditChecklistItems
+import com.momens.android.presentation.project.taskedit.model.PURPOSE_MAX_LENGTH
 import com.momens.android.presentation.project.taskedit.model.hasChangesFrom
+import com.momens.android.presentation.project.taskedit.model.purposeToSave
 import com.momens.android.presentation.project.taskedit.state.TaskEditSideEffect
 import com.momens.android.presentation.project.taskedit.state.TaskEditState
 import com.momens.android.presentation.project.taskedit.viewmodel.TaskEditViewModel
@@ -128,13 +130,13 @@ private fun TaskEditScreen(
     val task = state.task
 
     val titleState = remember { TextFieldState(task.titleState) }
-    val purposeState = remember { TextFieldState(task.purposeState) }
+    val purposeState = remember { TextFieldState(task.visiblePurpose) }
 
     val hasChanges by remember(task, state.originalTask) {
         derivedStateOf {
             task.copy(
                 titleState = titleState.text.toString(),
-                purposeState = purposeState.text.toString(),
+                purposeState = state.originalTask.purposeToSave(purposeState.text.toString()),
             ).hasChangesFrom(state.originalTask)
         }
     }
@@ -186,7 +188,12 @@ private fun TaskEditScreen(
             text = state.pageTitle,
             isSaveVisible = true,
             isSaveEnabled = hasChanges && task.originalRoles.isNotEmpty() && !state.isSaving,
-            onSaveClick = { onSaveClick(titleState.text.toString(), purposeState.text.toString()) },
+            onSaveClick = {
+                onSaveClick(
+                    titleState.text.toString(),
+                    state.originalTask.purposeToSave(purposeState.text.toString()),
+                )
+            },
             onBackClick = onBackClick,
         )
 
@@ -240,7 +247,7 @@ private fun TaskEditScreen(
                     state = purposeState,
                     placeholder = "목적을 입력해주세요.",
                     modifier = Modifier,
-                    maxLength = 300,
+                    maxLength = PURPOSE_MAX_LENGTH,
                 )
             }
 

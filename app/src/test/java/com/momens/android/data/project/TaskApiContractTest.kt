@@ -85,7 +85,7 @@ class TaskApiContractTest {
         )
             .toDetailModel()
             .toDetailUiModel()
-        val editTask = detail.toEditTask(dueDate = null)
+        val editTask = detail.toEditTask(title = detail.title, purpose = detail.purpose, dueDate = null)
 
         assertEquals(listOf(TaskRole.PM, TaskRole.DESIGN, TaskRole.BACKEND, TaskRole.FRONTEND), editTask.originalRoles)
         assertEquals(
@@ -105,7 +105,7 @@ class TaskApiContractTest {
         val editTask = Json.decodeFromString<TaskDetailResponse>(detailJson("[]"))
             .toDetailModel()
             .toDetailUiModel()
-            .toEditTask(dueDate = null)
+            .toEditTask(title = "태스크", purpose = null, dueDate = null)
 
         assertTrue(editTask.originalRoles.isEmpty())
         assertTrue(editTask.toTaskEditModel().roles.isEmpty())
@@ -140,7 +140,11 @@ class TaskApiContractTest {
         val response = Json.decodeFromString<TaskDetailResponse>(detailJson("""["pm"]"""))
             .copy(dueDate = "2026-09-25")
         val detail = response.toDetailModel()
-        val editTask = detail.toDetailUiModel().toEditTask(dueDate = detail.dueDate)
+        val editTask = detail.toDetailUiModel().toEditTask(
+            title = detail.title,
+            purpose = detail.purpose,
+            dueDate = detail.dueDate,
+        )
 
         assertEquals(LocalDate.of(2026, 9, 25), editTask.dueDate)
         assertEquals("2026-09-25", editTask.toTaskEditModel().toRequest().dueDate)

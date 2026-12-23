@@ -156,7 +156,8 @@ private fun TaskDetailContent(
                 Spacer(modifier = Modifier.height(11.dp))
 
                 TaskDetailInfoSection(
-                    role = taskDetail.role?.label ?: "미지정",
+                    // 갑유오빠가 여기 역할 여러개일 때 ui 반영해주세요!!
+                    role = taskDetail.roles.firstOrNull()?.label ?: "미지정",
                     assigneeName = taskDetail.assignee?.name ?: "미지정",
                     priority = taskDetail.priority.text,
                 )

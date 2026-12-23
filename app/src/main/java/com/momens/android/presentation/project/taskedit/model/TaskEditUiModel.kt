@@ -1,6 +1,7 @@
 package com.momens.android.presentation.project.taskedit.model
 
 import androidx.compose.runtime.Immutable
+import com.momens.android.core.common.extension.limitLength
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.MomensStatusEditType
 import com.momens.android.data.project.taskedit.model.ChecklistItemsModel
@@ -11,24 +12,25 @@ import com.momens.android.presentation.project.taskdetail.model.TaskDetailModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import java.time.LocalDate
 import java.util.UUID
+
+const val PURPOSE_MAX_LENGTH = 300
 
 @Immutable
 data class TaskEditUiModel(
     val taskId: String,
     val titleState: String,
     val status: MomensStatusEditType,
-    val role: TaskRole?,
     val assignee: Assignee?,
     val priority: ImportantLevel,
     val dueDate: LocalDate?,
     val purposeState: String,
     val checklist: PersistentList<ChecklistItemState>,
-    val originalRoles: ImmutableList<TaskRole> = listOfNotNull(role).toImmutableList(),
+    val originalRoles: ImmutableList<TaskRole>,
 ) {
+    val visiblePurpose: String get() = purposeState.limitLength(PURPOSE_MAX_LENGTH)
     val checklistTotalCount: Int get() = checklist.size
     val checklistCompletedCount: Int get() = checklist.count { it.completed }
 
@@ -37,7 +39,6 @@ data class TaskEditUiModel(
             taskId = "1",
             titleState = "로그인 화면 구현",
             status = MomensStatusEditType.TODO,
-            role = TaskRole.BACKEND,
             assignee = Assignee("1", "김민지", null),
             priority = ImportantLevel.MEDIUM,
             dueDate = LocalDate.of(2026, 12, 10),
@@ -51,11 +52,14 @@ data class TaskEditUiModel(
     }
 }
 
-fun TaskDetailModel.toEditTask(dueDate: LocalDate?): TaskEditUiModel = TaskEditUiModel(
+fun TaskDetailModel.toEditTask(
+    title: String,
+    purpose: String?,
+    dueDate: LocalDate?,
+): TaskEditUiModel = TaskEditUiModel(
     taskId = id,
     titleState = title,
     status = status,
-    role = role,
     assignee = assignee?.let { Assignee(id = it.id, name = it.name, url = it.avatarUrl) },
     priority = priority,
     dueDate = dueDate,
@@ -70,6 +74,9 @@ fun TaskDetailModel.toEditTask(dueDate: LocalDate?): TaskEditUiModel = TaskEditU
     }.toPersistentList(),
     originalRoles = roles,
 )
+
+fun TaskEditUiModel.purposeToSave(input: String): String =
+    if (input == visiblePurpose) purposeState else input
 
 fun TaskEditUiModel.hasChangesFrom(original: TaskEditUiModel): Boolean =
     originalRoles.toSet() != original.originalRoles.toSet() ||
