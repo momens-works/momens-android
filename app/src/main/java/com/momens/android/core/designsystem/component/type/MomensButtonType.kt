@@ -10,9 +10,9 @@ import com.momens.android.R
 import com.momens.android.core.designsystem.theme.MomensTheme
 
 enum class MomensButtonType(
-    val textStyle: @Composable () -> TextStyle = { MomensTheme.typography.bodyM12 },
     val textColor: @Composable () -> Color,
     val background: @Composable () -> Color,
+    val textStyle: @Composable () -> TextStyle = { MomensTheme.typography.bodyM12 },
     val trailingIcon: MomensButtonTrailingIcon? = null,
 ) {
     PRIMARY(
@@ -58,13 +58,13 @@ enum class MomensButtonType(
         trailingIcon = MomensButtonTrailingIcon.EDIT,
     ),
     GRAY_EMPTY(
-    textColor = { MomensTheme.colors.gray400 },
-    background = { MomensTheme.colors.gray100 },
+        textColor = { MomensTheme.colors.gray400 },
+        background = { MomensTheme.colors.gray100 },
     )
 }
 
 enum class MomensButtonTrailingIcon(
-    @param: DrawableRes val iconRes: Int,
+    @param:DrawableRes val iconRes: Int,
     val size: Dp,
     val spacing: Dp = 2.dp,
     val tint: (@Composable () -> Color)? = null,
