@@ -137,8 +137,6 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.blur)
 
-    implementation(libs.lottie.compose)
-
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     androidTestImplementation(libs.bundles.android.test)
