@@ -13,6 +13,7 @@ import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.task.model.toRequestValue
 import com.momens.android.presentation.project.task.model.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -77,12 +78,12 @@ class TaskViewModel @Inject constructor(
 
     fun addTask(
         title: String,
-        role: MomensTaskButtonType,
+        roles: ImmutableSet<MomensTaskButtonType>,
         priority: ImportantLevel,
     ) {
         val projectId = projectManager.currentProjectContext.projectId ?: return
         if (projectId != boardProjectId || _isCreatingTask.value) return
-        if (_uiState.value !is UiState.Success) return
+        if (_uiState.value !is UiState.Success || roles.isEmpty()) return
 
         _isCreatingTask.value = true
 
@@ -92,7 +93,7 @@ class TaskViewModel @Inject constructor(
                     projectId = projectId,
                     task = TaskCreateModel(
                         title = title,
-                        roles = listOf(role.toRequestValue()),
+                        roles = roles.map { it.toRequestValue() },
                         priority = priority.toRequestValue(),
                     ),
                 )

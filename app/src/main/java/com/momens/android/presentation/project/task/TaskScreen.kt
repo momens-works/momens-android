@@ -38,7 +38,9 @@ import com.momens.android.presentation.project.task.component.TaskBottomSheet
 import com.momens.android.presentation.project.task.component.TaskEmptyView
 import com.momens.android.presentation.project.task.component.TaskFilterBar
 import com.momens.android.presentation.project.task.component.TaskStatusBox
+import com.momens.android.presentation.project.task.model.MomensTaskButtonType
 import com.momens.android.presentation.project.task.model.TaskFilterUiModel
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
@@ -151,15 +153,23 @@ fun TaskRoute(
     }
 
     if (showTaskBottomSheet) {
+        var selectedRoles by remember { mutableStateOf(persistentSetOf<MomensTaskButtonType>()) }
+
         TaskBottomSheet(
             isCreatingTask = isCreatingTask,
             errorMessage = sheetErrorMessage,
+            selectedRoles = selectedRoles,
+            onRoleClick = { role ->
+                selectedRoles = if (role in selectedRoles) selectedRoles.remove(role) else selectedRoles.add(role)
+            },
             onDismiss = {
                 showTaskBottomSheet = false
                 sheetProjectId = null
                 sheetErrorMessage = null
             },
-            onRegisterClick = viewModel::addTask,
+            onRegisterClick = { title, priority ->
+                viewModel.addTask(title = title, roles = selectedRoles, priority = priority)
+            },
         )
     }
 }
