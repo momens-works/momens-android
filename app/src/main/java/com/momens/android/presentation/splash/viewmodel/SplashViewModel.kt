@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val SPLASH_DELAY_MILLIS = 1_500L
+private const val SPLASH_DELAY_MILLIS = 2_000L
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
