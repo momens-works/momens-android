@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.momens.android.core.common.extension.updateSuccess
 import com.momens.android.core.common.state.UiState
 import com.momens.android.core.local.project.ProjectManager
+import com.momens.android.core.model.signal.SignalFilterType
 import com.momens.android.core.util.successData
 import com.momens.android.data.signal.repository.SignalRepository
+import com.momens.android.presentation.signal.model.SignalSortType
+import com.momens.android.presentation.signal.model.SignalTabStatus
+import com.momens.android.presentation.signal.model.toUiModel
 import com.momens.android.presentation.signal.model.toUiModels
 import com.momens.android.presentation.signal.state.SignalSideEffect
 import com.momens.android.presentation.signal.state.SignalState
@@ -78,20 +82,40 @@ class SignalViewModel @Inject constructor(
 
     fun onSignalClick(signalId: String) {
         val currentData = _state.value.successData ?: return
-        if (currentData.evidencesBySignalId.containsKey(signalId)) return
+        _state.updateSuccess { it.copy(selectedSignalId = signalId) }
+        if (currentData.detailsBySignalId.containsKey(signalId)) return
 
         viewModelScope.launch {
             signalRepository.getSignalDetail(signalId = signalId).onSuccess { detail ->
                 _state.updateSuccess { state ->
                     state.copy(
-                        evidencesBySignalId = state.evidencesBySignalId.toPersistentMap()
-                            .put(signalId, detail.evidence.toUiModels()),
+                        detailsBySignalId = state.detailsBySignalId.toPersistentMap()
+                            .put(signalId, detail.toUiModel()),
                     )
                 }
             }.onFailure {
+                if (_state.value.successData?.selectedSignalId != signalId) return@onFailure
+
+                onDetailDismiss()
                 _sideEffect.emit(SignalSideEffect.ShowSnackbar(message = "시그널 상세를 불러오지 못했습니다."))
             }
         }
+    }
+
+    fun onDetailDismiss() {
+        _state.updateSuccess { it.copy(selectedSignalId = null) }
+    }
+
+    fun onTabClick(tab: SignalTabStatus) {
+        _state.updateSuccess { it.copy(selectedTab = tab) }
+    }
+
+    fun onFilterClick(filterType: SignalFilterType) {
+        _state.updateSuccess { it.copy(selectedFilterType = filterType) }
+    }
+
+    fun onSortSelect(sortType: SignalSortType) {
+        _state.updateSuccess { it.copy(sortType = sortType) }
     }
 
     fun deleteSignal(signalId: String) {
