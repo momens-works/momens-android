@@ -99,7 +99,6 @@ fun TaskEditCompletionRuleBox(
             )
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val latestIndex by rememberUpdatedState(index)
 
@@ -183,6 +182,7 @@ fun TaskEditCompletionRuleBox(
             contentDescription = null,
             tint = MomensTheme.colors.gray800,
             modifier = Modifier
+                .padding(start = 12.dp)
                 .size(14.dp)
                 .noRippleClickable(
                     onClick = { onClearClick(rule.localId) },

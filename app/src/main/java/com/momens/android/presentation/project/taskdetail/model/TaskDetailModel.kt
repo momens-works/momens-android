@@ -9,6 +9,7 @@ import com.momens.android.data.project.taskdetail.model.TaskRoleModel
 import com.momens.android.data.project.taskdetail.model.TaskStatusModel
 import com.momens.android.presentation.project.model.TaskRole
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import com.momens.android.data.project.taskdetail.model.TaskDetailModel as TaskDetailDataModel
 
@@ -18,7 +19,6 @@ data class TaskDetailModel(
     val projectId: String,
     val title: String,
     val status: MomensStatusEditType,
-    val role: TaskRole?,
     val assignee: TaskDetailAssigneeModel?,
     val priority: ImportantLevel,
     val purpose: String?,
@@ -26,7 +26,7 @@ data class TaskDetailModel(
     val materials: ImmutableList<TaskDetailFileModel>,
     val openQuestions: ImmutableList<TaskDetailQuestionModel>,
     val nextAction: String?,
-    val roles: ImmutableList<TaskRole> = listOfNotNull(role).toImmutableList(),
+    val roles: ImmutableList<TaskRole> = persistentListOf()
 )
 
 private const val TITLE_MAX_LENGTH = 15
@@ -38,7 +38,6 @@ fun TaskDetailDataModel.toUiModel(): TaskDetailModel = TaskDetailModel(
     projectId = projectId,
     title = title.limitLength(TITLE_MAX_LENGTH),
     status = status.toUiType(),
-    role = roles.firstOrNull()?.toUiType(),
     assignee = assignee?.toUiModel(),
     priority = priority.toUiType(),
     purpose = purpose?.limitLength(PURPOSE_MAX_LENGTH),

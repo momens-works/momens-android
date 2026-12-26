@@ -37,6 +37,7 @@ import com.momens.android.presentation.loading.LoadingScreen
 fun BriefRoute(
     paddingValues: PaddingValues,
     tabBarHeight: Dp,
+    navigateToMyPage: () -> Unit,
     viewModel: BriefViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,6 +63,7 @@ fun BriefRoute(
             bottomContentPadding = tabBarHeight,
             uiState = renderState.data,
             avatarUrl = projectContext.avatarUrl,
+            onProfileClick = navigateToMyPage,
             onFilterClick = viewModel::selectSignalFilter,
             onSummaryMoreClick = viewModel::loadMoreSignalSummary,
             onSummaryFoldClick = viewModel::foldSignalSummary,
@@ -75,6 +77,7 @@ private fun BriefScreen(
     bottomContentPadding: Dp,
     uiState: BriefUiState,
     avatarUrl: String?,
+    onProfileClick: () -> Unit,
     onFilterClick: (SignalFilterType) -> Unit,
     onSummaryMoreClick: () -> Unit,
     onSummaryFoldClick: () -> Unit,
@@ -87,7 +90,7 @@ private fun BriefScreen(
             .padding(paddingValues),
     ) {
         MomensDefaultHeader(
-            onProfileClick = { },
+            onProfileClick = onProfileClick,
             backgroundColor = MomensTheme.colors.uiBg,
             avatarUrl = avatarUrl,
         )
@@ -161,6 +164,7 @@ private fun BriefScreenPreview() {
             bottomContentPadding = 20.dp,
             uiState = SampleBriefUiState,
             avatarUrl = null,
+            onProfileClick = {},
             onFilterClick = {},
             onSummaryMoreClick = {},
             onSummaryFoldClick = {},

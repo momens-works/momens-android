@@ -30,7 +30,7 @@ fun NavGraphBuilder.taskNavGraph(
         TaskRoute(
             paddingValues = paddingValues,
             navigateToTaskDetail = navigateToTaskDetail,
-            onProfileClick = navigateToMyPage,
+            navigateToMyPage = navigateToMyPage,
         )
     }
 }

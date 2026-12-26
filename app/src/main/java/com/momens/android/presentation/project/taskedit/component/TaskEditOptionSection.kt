@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,26 +16,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.core.common.extension.noRippleClickable
+import com.momens.android.core.common.extension.toMonthDay
 import com.momens.android.core.designsystem.component.button.MomensButton
+import com.momens.android.core.designsystem.component.divider.MomensDivider
 import com.momens.android.core.designsystem.component.importantstatus.MomensImportantStatus
 import com.momens.android.core.designsystem.component.type.ImportantLevel
 import com.momens.android.core.designsystem.component.type.ImportantTone
 import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.TaskRole
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
+import java.time.LocalDate
 
 @Composable
 fun TaskEditOptionSection(
-    selectedRole: TaskRole?,
+    selectedRoles: ImmutableList<TaskRole>,
     selectedPriority: ImportantLevel,
-    assigneeName: String,
+    assigneeName: String?,
+    dueDate: LocalDate?,
     onRoleSelect: (TaskRole) -> Unit,
     onPrioritySelect: (ImportantLevel) -> Unit,
     onAssigneeClick: () -> Unit,
+    onDueDateClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -63,14 +70,17 @@ fun TaskEditOptionSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TaskRole.entries.forEach { role ->
+                val isSelected = role in selectedRoles
+
                 MomensButton(
                     text = role.label,
                     onClick = { onRoleSelect(role) },
-                    type = if (role == selectedRole) {
+                    type = if (isSelected) {
                         MomensButtonType.PRIMARY
                     } else {
                         MomensButtonType.WHITE
                     },
+                    isCheckVisible = isSelected,
                 )
             }
         }
@@ -82,28 +92,30 @@ fun TaskEditOptionSection(
             modifier = Modifier.padding(bottom = 10.dp),
         )
 
-        Row(
+        Column(
             modifier = Modifier
-                .padding(bottom = 16.dp)
-                .selectableGroup()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            ImportantLevel.entries.forEach { priority ->
-                val isSelected = priority == selectedPriority
-                MomensImportantStatus(
-                    level = priority,
-                    tone = if (isSelected) ImportantTone.BLUE else ImportantTone.WHITE,
-                    showCheck = isSelected,
-                    modifier = Modifier.selectable(
-                        selected = isSelected,
-                        interactionSource = null,
-                        indication = null,
-                        role = Role.RadioButton,
-                        onClick = { onPrioritySelect(priority) },
-                    ),
-                )
+            ImportantLevel.entries.chunked(2).forEach { rowPriorities ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowPriorities.forEach { priority ->
+                        val isSelectedPriority = priority == selectedPriority
+
+                        MomensImportantStatus(
+                            level = priority,
+                            tone = if (isSelectedPriority) {
+                                ImportantTone.BLUE
+                            } else {
+                                ImportantTone.WHITE
+                            },
+                            modifier = Modifier.noRippleClickable(onClick = { onPrioritySelect(priority) }),
+                            showCheck = isSelectedPriority,
+                        )
+                    }
+                }
             }
+
         }
 
         Text(
@@ -113,11 +125,55 @@ fun TaskEditOptionSection(
             modifier = Modifier.padding(bottom = 8.dp),
         )
 
-        MomensButton(
-            text = assigneeName,
-            onClick = onAssigneeClick,
-            type = MomensButtonType.WHITE
+        Row(
+            modifier = Modifier
+                .padding(bottom = 16.dp)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (assigneeName == null) {
+                MomensButton(
+                    text = "미지정",
+                    onClick = onAssigneeClick,
+                    type = MomensButtonType.WHITE_EDIT_EMPTY,
+                    modifier = Modifier,
+                )
+            } else {
+                MomensButton(
+                    text = assigneeName,
+                    onClick = onAssigneeClick,
+                    type = MomensButtonType.WHITE_EDIT,
+                    modifier = Modifier,
+                )
+            }
+        }
+
+        Text(
+            text = "마감일",
+            style = MomensTheme.typography.bodyB12,
+            color = MomensTheme.colors.gray700,
+            modifier = Modifier.padding(bottom = 4.dp),
         )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(),
+        ) {
+            Text(
+                text = dueDate?.toMonthDay() ?: "마감일 선택",
+                style = MomensTheme.typography.bodyM14,
+                color = MomensTheme.colors.gray300,
+                modifier = Modifier
+                    .noRippleClickable(onClick = onDueDateClick)
+                    .padding(vertical = 6.dp),
+            )
+
+            MomensDivider(
+                height = 1.dp,
+                color = MomensTheme.colors.gray300,
+            )
+        }
     }
 }
 
@@ -125,20 +181,28 @@ fun TaskEditOptionSection(
 @Composable
 private fun TaskEditOptionSectionPreview() {
     MomensTheme {
-        var selectedRole by remember { mutableStateOf(TaskRole.BACKEND) }
+        var selectedRoles by remember { mutableStateOf(persistentListOf(TaskRole.BACKEND)) }
         var selectedPriority by remember { mutableStateOf(ImportantLevel.MEDIUM) }
 
         Box(
-            modifier = Modifier.padding(40.dp)
-        ){
+            modifier = Modifier.padding(40.dp),
+        ) {
             TaskEditOptionSection(
                 modifier = Modifier,
-                selectedRole = selectedRole,
-                onRoleSelect = { selectedRole = it },
+                selectedRoles = selectedRoles,
+                onRoleSelect = { role ->
+                    selectedRoles = if (role in selectedRoles) {
+                        selectedRoles.remove(role)
+                    } else {
+                        selectedRoles.add(role).sortedBy { it.ordinal }.toPersistentList()
+                    }
+                },
                 selectedPriority = selectedPriority,
                 onPrioritySelect = { selectedPriority = it },
                 assigneeName = "김민지",
+                dueDate = LocalDate.now(),
                 onAssigneeClick = {},
+                onDueDateClick = {},
             )
         }
     }

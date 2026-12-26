@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 fun SignalRoute(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
+    navigateToMyPage: () -> Unit,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
     viewModel: SignalViewModel = hiltViewModel(),
@@ -106,6 +107,7 @@ fun SignalRoute(
                 state = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
                 paddingValues = paddingValues,
+                onProfileClick = navigateToMyPage,
                 onSignalClick = viewModel::onSignalClick,
                 onDetailDismiss = viewModel::onDetailDismiss,
                 onTabClick = viewModel::onTabClick,
@@ -127,6 +129,7 @@ private fun SignalScreen(
     state: SignalState,
     avatarUrl: String?,
     paddingValues: PaddingValues,
+    onProfileClick: () -> Unit,
     onSignalClick: (String) -> Unit,
     onDetailDismiss: () -> Unit,
     onTabClick: (SignalTabStatus) -> Unit,
@@ -164,7 +167,7 @@ private fun SignalScreen(
             .padding(paddingValues),
     ) {
         MomensDefaultHeader(
-            onProfileClick = {},
+            onProfileClick = onProfileClick,
             avatarUrl = avatarUrl,
         )
 
@@ -249,6 +252,7 @@ private fun SignalScreenPreview() {
             state = SignalState.Fake,
             avatarUrl = null,
             paddingValues = PaddingValues(),
+            onProfileClick = {},
             onSignalClick = {},
             onDetailDismiss = {},
             onTabClick = {},
@@ -268,6 +272,7 @@ private fun SignalScreenEmptyPreview() {
             state = SignalState(),
             avatarUrl = null,
             paddingValues = PaddingValues(),
+            onProfileClick = {},
             onSignalClick = {},
             onDetailDismiss = {},
             onTabClick = {},
@@ -287,6 +292,7 @@ private fun SignalScreenFilteredEmptyPreview() {
             state = SignalState.Fake.copy(selectedFilterType = SignalFilterType.QUESTION),
             avatarUrl = null,
             paddingValues = PaddingValues(),
+            onProfileClick = {},
             onSignalClick = {},
             onDetailDismiss = {},
             onTabClick = {},

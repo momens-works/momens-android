@@ -46,7 +46,7 @@ import kotlinx.coroutines.delay
 fun TaskRoute(
     paddingValues: PaddingValues,
     navigateToTaskDetail: (String) -> Unit,
-    onProfileClick: () -> Unit,
+    navigateToMyPage: () -> Unit,
     viewModel: TaskViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -135,7 +135,6 @@ fun TaskRoute(
             TaskScreen(
                 paddingValues = paddingValues,
                 onTaskClick = navigateToTaskDetail,
-                onProfileClick = onProfileClick,
                 uiState = renderState.data,
                 avatarUrl = projectContext.avatarUrl,
                 onClearFilters = { projectContext.projectId?.let(viewModel::loadTaskBoard) },
@@ -145,6 +144,7 @@ fun TaskRoute(
                     sheetErrorMessage = null
                     showTaskBottomSheet = true
                 },
+                onProfileClick = navigateToMyPage,
             )
 
         UiState.Empty -> Unit
@@ -232,7 +232,6 @@ private fun TaskScreen(
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 private fun TaskScreenPreview() {
@@ -252,7 +251,7 @@ private fun TaskScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 375, heightDp = 798)
+@Preview(showBackground = true)
 @Composable
 private fun TaskScreenEmptyPreview() {
     MomensTheme {
@@ -261,8 +260,8 @@ private fun TaskScreenEmptyPreview() {
                 paddingValues = innerPadding,
                 uiState = TaskUiState.FakeEmpty,
                 avatarUrl = null,
-                onTaskClick = {},
                 onProfileClick = {},
+                onTaskClick = {},
                 onClearFilters = {},
                 onFilterClick = {},
                 onAddClick = {},

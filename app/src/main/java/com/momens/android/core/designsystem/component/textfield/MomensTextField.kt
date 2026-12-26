@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +80,11 @@ fun MomensTextField(
                 )
                 .hideKeyboardOnFocusLost(keyboardController)
                 .onFocusEvent { isFocused = it.isFocused },
-            inputTransformation = maxLength?.let { InputTransformation.maxLength(it) },
+            inputTransformation = maxLength?.let { limit ->
+                InputTransformation {
+                    if (length > limit && length > originalText.length) revertAllChanges()
+                }
+            },
             lineLimits = lineLimits,
             textStyle = textStyle.copy(color = MomensTheme.colors.gray800),
             cursorBrush = SolidColor(MomensTheme.colors.gray800),

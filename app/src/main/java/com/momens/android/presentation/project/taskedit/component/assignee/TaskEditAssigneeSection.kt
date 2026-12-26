@@ -10,9 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.momens.android.core.designsystem.component.button.MomensButton
+import com.momens.android.core.designsystem.component.type.MomensButtonType
 import com.momens.android.core.designsystem.theme.MomensTheme
 import com.momens.android.presentation.project.model.Assignee
-import com.momens.android.presentation.project.taskedit.component.TaskEditPeopleListItem
 
 @Composable
 fun TaskEditAssigneeSection(
@@ -29,22 +30,19 @@ fun TaskEditAssigneeSection(
             color = MomensTheme.colors.gray700,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (assignee != null) {
-            TaskEditPeopleListItem(
+            MomensButton(
                 text = assignee.name,
-                profileImageUrl = assignee.url,
-                onDeleteClick = onDeleteClick,
-                modifier = Modifier.padding(bottom = 16.dp),
-                isSelected = true,
+                onClick = onDeleteClick,
+                type = MomensButtonType.GRAY_DELETE
             )
         } else{
-            Text(
-                text = "현재 담당자가 지정되어있지 않습니다.",
-                style = MomensTheme.typography.bodyM14,
-                color = MomensTheme.colors.gray300,
-                modifier = Modifier.padding(bottom = 20.dp)
+            MomensButton(
+                text = "미지정",
+                onClick = {},
+                type = MomensButtonType.GRAY_EMPTY
             )
         }
     }
@@ -73,6 +71,5 @@ private fun TaskEditAssigneeSectionPreview(){
                 onDeleteClick = {},
             )
         }
-
     }
 }

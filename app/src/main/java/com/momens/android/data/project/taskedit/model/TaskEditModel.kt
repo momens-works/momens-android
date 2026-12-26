@@ -9,6 +9,7 @@ data class TaskEditModel(
     val roles: List<String>,
     val assigneeId: String?,
     val priority: String,
+    val dueDate: String?,
     val status: String,
     val purpose: String,
     val checklistItems: List<ChecklistItemsModel>,
@@ -26,6 +27,7 @@ fun TaskEditModel.toRequest(): TaskEditRequestDto =
         roles = roles.toTaskRequestRoles(),
         assigneeId = assigneeId,
         priority = priority,
+        dueDate = dueDate,
         status = status,
         purpose = purpose,
         checklistItems = checklistItems.map {
