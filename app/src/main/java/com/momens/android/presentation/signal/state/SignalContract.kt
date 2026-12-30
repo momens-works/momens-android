@@ -27,10 +27,10 @@ data class SignalState(
     val sortType: SignalSortType = SignalSortType.URGENCY,
 ) {
     val visibleSignals: ImmutableList<SignalCardUiModel>
-        get() {
-            if (selectedTab == SignalTabStatus.REVIEWED) return persistentListOf()
-
-            return signals.filter { selectedFilterType.matches(it.type) }.toImmutableList()
+        get() = when {
+            selectedTab == SignalTabStatus.REVIEWED -> persistentListOf()
+            selectedFilterType == SignalFilterType.ALL -> signals
+            else -> signals.filter { selectedFilterType.matches(it.type) }.toImmutableList()
         }
 
     companion object {
