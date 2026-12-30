@@ -23,7 +23,6 @@ fun NavController.navigateToSignal(
 
 fun NavGraphBuilder.signalNavGraph(
     paddingValues: PaddingValues,
-    navigateToTask: () -> Unit,
     pendingSignalId: String? = null,
     onPendingSignalConsumed: () -> Unit = {},
     navigateToTaskDetail: (String) -> Unit,
@@ -32,7 +31,6 @@ fun NavGraphBuilder.signalNavGraph(
     composable<Signal> {
         SignalRoute(
             paddingValues = paddingValues,
-            navigateToTask = navigateToTask,
             pendingSignalId = pendingSignalId,
             onPendingSignalConsumed = onPendingSignalConsumed,
             navigateToTaskDetail = navigateToTaskDetail,
