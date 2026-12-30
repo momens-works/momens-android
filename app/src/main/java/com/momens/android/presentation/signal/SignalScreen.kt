@@ -206,7 +206,7 @@ private fun SignalScreen(
             },
             emptyContent = {
                 MomensEmptyView(
-                    text = if (state.signals.isEmpty()) {
+                    text = if (state.selectedFilterType == SignalFilterType.ALL) {
                         "시그널을 다 확인했어요."
                     } else {
                         "조건에 맞는 시그널이 없습니다."
