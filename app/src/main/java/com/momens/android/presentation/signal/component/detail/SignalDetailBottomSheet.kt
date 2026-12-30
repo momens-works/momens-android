@@ -1,6 +1,7 @@
 package com.momens.android.presentation.signal.component.detail
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,15 +14,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.momens.android.R
 import com.momens.android.core.designsystem.component.bottomsheet.MomensBottomSheet
+import com.momens.android.core.designsystem.component.indicator.MomensLoadingIndicator
 import com.momens.android.core.designsystem.component.textbox.MomensTextBox
 import com.momens.android.core.designsystem.component.type.SignalTagType
 import com.momens.android.core.designsystem.theme.MomensTheme
-import com.momens.android.presentation.loading.LoadingScreen
 import com.momens.android.presentation.signal.model.SignalAccordionType
 import com.momens.android.presentation.signal.model.SignalDetailUiModel
 import com.momens.android.presentation.signal.model.SignalEvidenceUiModel
@@ -57,56 +59,59 @@ fun SignalDetailBottomSheet(
                 .padding(horizontal = 20.dp, vertical = 24.dp),
         ) {
             if (detail == null) {
-                LoadingScreen(
-                    modifier = Modifier.height(240.dp),
-                    background = MomensTheme.colors.white,
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(240.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MomensLoadingIndicator()
+                }
+            } else {
+                SignalDetailStatusRow(type = detail.type)
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = detail.title,
+                    style = MomensTheme.typography.bodyB16,
+                    color = MomensTheme.colors.black,
                 )
-                return@Column
-            }
 
-            SignalDetailStatusRow(type = detail.type)
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = detail.impact,
+                    style = MomensTheme.typography.bodyM14,
+                    color = MomensTheme.colors.gray500,
+                )
 
-            Text(
-                text = detail.title,
-                style = MomensTheme.typography.bodyB16,
-                color = MomensTheme.colors.black,
-            )
+                if (detail.evidences.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(20.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
+                    SignalDetailEvidenceSection(
+                        evidences = detail.evidences,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
 
-            Text(
-                text = detail.impact,
-                style = MomensTheme.typography.bodyM14,
-                color = MomensTheme.colors.gray500,
-            )
+                if (detail.minsuSuggestion.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(24.dp))
 
-            if (detail.evidences.isNotEmpty()) {
+                    MomensTextBox(
+                        text = detail.minsuSuggestion,
+                        iconResId = R.drawable.ic_minsu,
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(20.dp))
 
-                SignalDetailEvidenceSection(
-                    evidences = detail.evidences,
-                    modifier = Modifier.weight(1f, fill = false),
+                SignalDetailActionButtons(
+                    onDeleteClick = { isDeleteDialogVisible = true },
+                    onReviewedClick = onReviewedClick,
+                    onRegisterTaskClick = onRegisterTaskClick,
                 )
             }
-
-            if (detail.minsuSuggestion.isNotBlank()) {
-                Spacer(modifier = Modifier.height(24.dp))
-
-                MomensTextBox(
-                    text = detail.minsuSuggestion,
-                    iconResId = R.drawable.ic_minsu,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            SignalDetailActionButtons(
-                onDeleteClick = { isDeleteDialogVisible = true },
-                onReviewedClick = onReviewedClick,
-                onRegisterTaskClick = onRegisterTaskClick,
-            )
         }
     }
 
